@@ -1,0 +1,96 @@
+# Team server on AWS
+
+The team server is one OpenBot server in our AWS account, in `eu-central-1`. It runs an image
+that we build from branch `aws` of `verybigmotion/openbot-internal`. Colleagues use it from the
+official apps. The design is in
+[2026-12-19-aws-server-design.md](superpowers/specs/2026-12-19-aws-server-design.md).
+
+## Resources
+
+All resources have the tag `Project=openbot`. `scripts/aws/provision.sh` makes them.
+
+| Resource | Name |
+| --- | --- |
+| ECR repository | `openbot` (immutable tags, keeps 5 images) |
+| VPC, subnet, route table, internet gateway | `openbot`, `10.80.0.0/16` |
+| Security group | `openbot`, no inbound rule |
+| EC2 instance | `openbot`, `t3a.large`, Ubuntu 24.04, CPU credits `standard` |
+| Data volume | `openbot-data`, gp3 50 GB, mounted at `/srv/openbot-data`, kept at termination |
+| Snapshots | Data Lifecycle Manager, each day at 02:00 UTC, keeps 7 |
+| Roles | `openbot-image-push` (GitHub OIDC, branch `aws` only), `openbot-instance` |
+| Alarms | `openbot-status-check`, `openbot-data-disk` (85 %), `openbot-snapshot-failed` |
+| SNS topic | `openbot-alerts`: `team@bigmotion.ai`, `platon@appscale.team` |
+
+The AWS key is in the `.env` file of miqla or chedrik. Load it into the shell, never print it:
+
+```sh
+set -a; eval "$(grep -E '^(AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY)=' ../miqla/.env | tr -d '\r')"; set +a
+```
+
+`provision.sh` without `--apply` shows `exists` or `create` for each resource and changes nothing.
+With `--apply` it makes the missing ones. A second run makes no duplicate.
+
+## Build
+
+Each push to branch `aws` starts the workflow **AWS image** (`.github/workflows/aws-image.yml`). It
+builds the AppImage and the Docker image, starts and stops the image once, and pushes
+`<account>.dkr.ecr.eu-central-1.amazonaws.com/openbot:<version>-<commit>`. The run summary shows
+the tag. The repository variable `AWS_IMAGE_ROLE_ARN` names the role. A build takes about one hour.
+
+## Deploy
+
+```sh
+scripts/aws/deploy.sh <version>-<commit>
+```
+
+The script refuses a lower version, and for the same version a commit that does not follow the
+running one. Then it stops the container, makes a snapshot of the data volume, starts the new image
+and shows `openbot status`. Never start an older image on the data: an older OpenBot cannot open a
+database that a newer one migrated.
+
+## Admin access
+
+There is no SSH. Use Session Manager:
+
+```sh
+aws ssm start-session --region eu-central-1 --target <instance ID>
+sudo docker exec -it openbot openbot status
+```
+
+`openbot login`, `logout`, `name` and `mobile-connect` work in the same way. The container log:
+`sudo docker logs --tail 200 openbot`.
+
+## Providers
+
+- Claude through kie.ai: Settings > Providers > Claude > Environment on the server:
+  `ANTHROPIC_BASE_URL` = `https://api.kie.ai/anthropic`, `ANTHROPIC_AUTH_TOKEN` = the kie.ai key, and
+  `ANTHROPIC_API_KEY` empty.
+- Agents can read these variables. Each member who can run an agent can read the kie.ai key.
+
+## Members
+
+The free license gives 3 members, owner included. For more, the owner account needs a Team license.
+
+## Upstream releases
+
+The official apps of the colleagues support a server for 60 days. Merge each new upstream release
+tag into `aws` at least once a month, push, and deploy the new image:
+
+```sh
+git fetch --no-tags https://github.com/openbot-hub/openbot refs/tags/<tag>:refs/upstream-tags/<tag>
+git merge refs/upstream-tags/<tag>
+```
+
+Do not push tags to the fork: `release.yml` starts on a `v*.*.*` tag.
+
+## Restore
+
+1. Set the instance to stopped.
+2. Make a volume from the snapshot in `eu-central-1a`, with the tags of the old volume.
+3. Detach the old volume and attach the new one as `/dev/sdf`. Keep the old volume until the server works.
+4. Start the instance. The mount uses the file system UUID, which is the same in the snapshot.
+
+## Cost
+
+About $80 a month: the instance $63, gp3 storage $7.6, the public IPv4 address $3.7, and about $5
+for snapshots, ECR and CloudWatch. kie.ai credits are separate.

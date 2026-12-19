@@ -3,6 +3,8 @@ name: AWS image
 on:
   push:
     branches: [aws]
+    paths-ignore:
+      - docs/**
   workflow_dispatch:
 
 concurrency:
