@@ -42,13 +42,19 @@ if step "GitHub OIDC provider" "$oidc"; then
     --client-id-list sts.amazonaws.com --tags Key=Project,Value=openbot >/dev/null
 fi
 
+subject=$(gh api "repos/$repository/actions/oidc/customization/sub" --jq '.sub_claim_prefix // empty' 2>/dev/null | tr -d '\r')
+subject=${subject:-repo:$repository}
+push_trust="{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"$oidc_arn\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\",\"token.actions.githubusercontent.com:sub\":\"$subject:ref:refs/heads/$branch\"}}}]}"
 push_role=$(aws_ iam get-role --role-name openbot-image-push --query Role.Arn --output text 2>/dev/null || true)
 if step "IAM role openbot-image-push" "$push_role"; then
   aws_ iam create-role --role-name openbot-image-push --tags Key=Project,Value=openbot \
-    --assume-role-policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"$oidc_arn\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\",\"token.actions.githubusercontent.com:sub\":\"repo:$repository:ref:refs/heads/$branch\"}}}]}" >/dev/null
+    --assume-role-policy-document "$push_trust" >/dev/null
   aws_ iam put-role-policy --role-name openbot-image-push --policy-name ecr-push --policy-document \
     "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"ecr:GetAuthorizationToken\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":[\"ecr:BatchCheckLayerAvailability\",\"ecr:BatchGetImage\",\"ecr:CompleteLayerUpload\",\"ecr:InitiateLayerUpload\",\"ecr:PutImage\",\"ecr:UploadLayerPart\"],\"Resource\":\"$repo_arn\"}]}"
   push_role=arn:aws:iam::$account:role/openbot-image-push
+elif $apply; then
+  echo "update  trust of openbot-image-push for $subject"
+  aws_ iam update-assume-role-policy --role-name openbot-image-push --policy-document "$push_trust"
 fi
 
 vpc=$(aws_ ec2 describe-vpcs --filters Name=tag:Name,Values=openbot --query 'Vpcs[0].VpcId' --output text)
