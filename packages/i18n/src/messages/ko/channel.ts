@@ -73,6 +73,9 @@ export const messages = {
   "channel.settings.isolated": "메모리를 이 채널에 유지",
   "channel.settings.isolatedDescription":
     "에이전트가 여기서 배운 내용은 채널 메모리로 저장되며, 다른 채팅에서는 보이지 않습니다.",
+  "channel.settings.mentionsOnly": "멘션될 때만 답변",
+  "channel.settings.mentionsOnlyDescription":
+    "에이전트는 @로 멘션하거나 자신의 메시지에 답장한 메시지에만 답변합니다. 다른 메시지는 답변 없이 채팅에 남습니다.",
   "channel.settings.browser": "브라우저",
   "channel.settings.browserEveryone": "모든 멤버",
   "channel.settings.browserNone": "없음",

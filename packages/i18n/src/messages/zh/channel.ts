@@ -69,6 +69,9 @@ export const messages = {
   "channel.settings.folders.toastRemoved": "{channel} 的成员不能再更改 {folder} 中的文件",
   "channel.settings.isolated": "将记忆保留在此频道",
   "channel.settings.isolatedDescription": "智能体在此学到的内容会保存为频道记忆，它们的其他聊天看不到这些内容。",
+  "channel.settings.mentionsOnly": "仅在被提及时回复",
+  "channel.settings.mentionsOnlyDescription":
+    "只有当消息用 @ 提及智能体，或回复智能体的消息时，智能体才会回复。其他消息会留在聊天中，不会得到回复。",
   "channel.settings.browser": "浏览器",
   "channel.settings.browserEveryone": "所有成员",
   "channel.settings.browserNone": "无人",

@@ -70,6 +70,9 @@ export const messages = {
   "channel.settings.folders.toastRemoved": "{channel} 的成員不能再更改 {folder} 中的檔案",
   "channel.settings.isolated": "將記憶保留在此頻道",
   "channel.settings.isolatedDescription": "智慧體在此學到的內容會儲存為頻道記憶，它們的其他聊天看不到這些內容。",
+  "channel.settings.mentionsOnly": "僅在被提及時回覆",
+  "channel.settings.mentionsOnlyDescription":
+    "只有當訊息用 @ 提及智慧體，或回覆智慧體的訊息時，智慧體才會回覆。其他訊息會留在聊天中，不會得到回覆。",
   "channel.settings.browser": "瀏覽器",
   "channel.settings.browserEveryone": "所有成員",
   "channel.settings.browserNone": "無人",

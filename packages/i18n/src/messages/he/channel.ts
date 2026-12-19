@@ -71,6 +71,9 @@ export const messages = {
   "channel.settings.isolated": "שמירת הזיכרונות בערוץ הזה",
   "channel.settings.isolatedDescription":
     "הסוכנים שומרים כאן את מה שלמדו כזיכרונות של הערוץ. הצ'אטים האחרים שלהם לא רואים אותם.",
+  "channel.settings.mentionsOnly": "להגיב רק כשמתייגים",
+  "channel.settings.mentionsOnlyDescription":
+    "הסוכנים מגיבים להודעה רק כשהיא מתייגת אותם עם @ או עונה לאחת מההודעות שלהם. הודעות אחרות נשארות בצ׳אט בלי תשובה.",
   "channel.settings.browser": "דפדפן",
   "channel.settings.browserEveryone": "כל החברים",
   "channel.settings.browserNone": "אף אחד",

@@ -10,6 +10,8 @@ export const CHANNEL_CHATS_CAPABILITY = "channel-chats-v1";
 export const CHANNEL_DELETE_CAPABILITY = "channel-delete-v1";
 export const CHANNEL_TASK_RETRY_CAPABILITY = "channel-task-retry-v1";
 export type ChannelRetryRule = "wait" | "backup" | "lead";
+export const CHANNEL_REPLY_MODE_CAPABILITY = "channel-reply-mode-v1";
+export type ChannelReplyMode = "all" | "mentions";
 export interface ChannelRetry {
   attempt: number;
   limit: number;
@@ -98,6 +100,7 @@ export function withBrowserMember<T extends ChannelDraft>(channel: T): T {
 
 export interface Channel extends ChannelDraft {
   retryRule?: ChannelRetryRule;
+  replyMode?: ChannelReplyMode;
   id: string;
   archived: boolean;
   revision: number;
@@ -212,6 +215,7 @@ export interface ChannelPage {
 
 export type ChannelCommand =
   | { type: "set-retry"; operationId: string; channelId: string; rule: ChannelRetryRule }
+  | { type: "set-reply-mode"; operationId: string; channelId: string; mode: ChannelReplyMode }
   | { type: "retry-now" | "pause-retry"; operationId: string; channelId: string; taskId: string; revision: number }
   | {
       type: "save";
@@ -364,12 +368,17 @@ export function isChannel(value: unknown): value is Channel {
     isChannelDraft(value, INPUT_LIMITS.storedChannelInstructions) &&
     isIdentifier(value.id) &&
     (value.retryRule === undefined || isChannelRetryRule(value.retryRule)) &&
+    (value.replyMode === undefined || isChannelReplyMode(value.replyMode)) &&
     typeof value.archived === "boolean" &&
     sequence(value.revision) &&
     isBoundedString(value.createdAt, 80) &&
     (value.imageUrl === undefined || value.imageUrl === null || isBoundedString(value.imageUrl, 2048)) &&
     (value.folders === undefined || isChannelFolderPaths(value.folders))
   );
+}
+
+export function isChannelReplyMode(value: unknown): value is ChannelReplyMode {
+  return value === "all" || value === "mentions";
 }
 
 export function isChannelRetryRule(value: unknown): value is ChannelRetryRule {
@@ -632,6 +641,8 @@ export function parseChannelCommand(value: unknown): ChannelCommand {
   const common = { operationId: value.operationId, channelId: value.channelId };
   if (value.type === "set-retry" && isChannelRetryRule(value.rule))
     return { ...common, type: value.type, rule: value.rule };
+  if (value.type === "set-reply-mode" && isChannelReplyMode(value.mode))
+    return { ...common, type: value.type, mode: value.mode };
   if (
     (value.type === "retry-now" || value.type === "pause-retry") &&
     isIdentifier(value.taskId) &&

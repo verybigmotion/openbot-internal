@@ -119,6 +119,7 @@ export function createMockChannels(
           if (task.state !== "completed" && task.state !== "cancelled") task.state = "paused";
         }
       if (input.type === "set-retry") channel.retryRule = input.rule;
+      if (input.type === "set-reply-mode") channel.replyMode = input.mode;
       for (const task of work) {
         if (task.state !== "waiting" || task.retry?.at == null) continue;
         const retryNow = input.type === "retry-now";

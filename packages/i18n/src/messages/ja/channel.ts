@@ -72,6 +72,9 @@ export const messages = {
   "channel.settings.isolated": "メモリーをこのチャンネルに保持",
   "channel.settings.isolatedDescription":
     "エージェントがここで学んだことはチャンネルのメモリーとして保存され、ほかのチャットには表示されません。",
+  "channel.settings.mentionsOnly": "メンションされたときだけ返信",
+  "channel.settings.mentionsOnlyDescription":
+    "エージェントは、@ でメンションされたメッセージか、自分のメッセージへの返信にだけ答えます。ほかのメッセージには返信しません。",
   "channel.settings.browser": "ブラウザー",
   "channel.settings.browserEveryone": "すべてのメンバー",
   "channel.settings.browserNone": "なし",

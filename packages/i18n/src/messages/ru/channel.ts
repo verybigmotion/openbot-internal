@@ -78,6 +78,9 @@ export const messages = {
   "channel.settings.isolated": "Хранить память в этом канале",
   "channel.settings.isolatedDescription":
     "Агенты сохраняют то, что узнали здесь, как память канала. Их другие чаты её не видят.",
+  "channel.settings.mentionsOnly": "Отвечать только по тегу",
+  "channel.settings.mentionsOnlyDescription":
+    "Агенты отвечают, только если сообщение отмечает их через @ или отвечает на их сообщение. Остальные сообщения остаются в чате без ответа.",
   "channel.settings.browser": "Браузер",
   "channel.settings.browserEveryone": "Все участники",
   "channel.settings.browserNone": "Никто",

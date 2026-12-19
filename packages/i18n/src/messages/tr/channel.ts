@@ -74,6 +74,9 @@ export const messages = {
   "channel.settings.isolated": "Bellekleri bu kanalda tut",
   "channel.settings.isolatedDescription":
     "Ajanlar burada öğrendiklerini kanal belleği olarak kaydeder. Diğer sohbetleri bunları görmez.",
+  "channel.settings.mentionsOnly": "Yalnızca etiketlenince yanıtla",
+  "channel.settings.mentionsOnlyDescription":
+    "Ajanlar yalnızca bir mesaj onları @ ile etiketlediğinde veya mesajlarından birine yanıt verdiğinde yanıtlar. Diğer mesajlar sohbette yanıtsız kalır.",
   "channel.settings.browser": "Tarayıcı",
   "channel.settings.browserEveryone": "Tüm üyeler",
   "channel.settings.browserNone": "Hiç kimse",

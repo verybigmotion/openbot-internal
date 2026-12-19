@@ -78,6 +78,9 @@ export const messages = {
   "channel.settings.folders.toastRemoved": "لم يعد بإمكان أعضاء {channel} تغيير الملفات في {folder}",
   "channel.settings.isolated": "الاحتفاظ بالذكريات في هذه القناة",
   "channel.settings.isolatedDescription": "يحفظ الوكلاء ما يتعلمونه هنا كذكريات للقناة. لا تراها دردشاتهم الأخرى.",
+  "channel.settings.mentionsOnly": "الرد فقط عند الإشارة",
+  "channel.settings.mentionsOnlyDescription":
+    "يرد الوكلاء على رسالة فقط عندما تشير إليهم بـ @ أو ترد على إحدى رسائلهم. تبقى الرسائل الأخرى في الدردشة بلا رد.",
   "channel.settings.browser": "المتصفح",
   "channel.settings.browserEveryone": "كل الأعضاء",
   "channel.settings.browserNone": "لا أحد",

@@ -74,6 +74,9 @@ export const messages = {
   "channel.settings.isolated": "Manter as memórias neste canal",
   "channel.settings.isolatedDescription":
     "Os agentes guardam o que aprendem aqui como memórias do canal. As outras conversas deles não as veem.",
+  "channel.settings.mentionsOnly": "Responder só quando mencionado",
+  "channel.settings.mentionsOnlyDescription":
+    "Os agentes respondem só quando uma mensagem os menciona com @ ou responde a uma das mensagens deles. As outras mensagens ficam no chat sem resposta.",
   "channel.settings.browser": "Navegador",
   "channel.settings.browserEveryone": "Todos os membros",
   "channel.settings.browserNone": "Ninguém",

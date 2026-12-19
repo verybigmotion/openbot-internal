@@ -78,6 +78,9 @@ export const messages = {
   "channel.settings.isolated": "Zachowaj wspomnienia w tym kanale",
   "channel.settings.isolatedDescription":
     "Agenci zapisują to, czego się tu nauczą, jako wspomnienia kanału. Ich inne czaty ich nie widzą.",
+  "channel.settings.mentionsOnly": "Odpowiadaj tylko po oznaczeniu",
+  "channel.settings.mentionsOnlyDescription":
+    "Agenci odpowiadają tylko, gdy wiadomość oznacza ich przez @ lub odpowiada na jedną z ich wiadomości. Inne wiadomości zostają w czacie bez odpowiedzi.",
   "channel.settings.browser": "Przeglądarka",
   "channel.settings.browserEveryone": "Każdy członek",
   "channel.settings.browserNone": "Nikt",

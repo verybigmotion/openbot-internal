@@ -20,8 +20,50 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    name: Focused checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+        with:
+          install: ignore-scripts
+
+      - name: Check translations
+        run: bun run i18n:check
+
+      - name: Check contract types
+        working-directory: packages/contracts
+        run: bun run typecheck
+
+      - name: Check main process types
+        run: bun run typecheck:node
+
+      - name: Check renderer types
+        run: bun run typecheck:renderer
+
+      - name: Check UI rules
+        run: bun run check:ui
+
+      - name: Lint changed files
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$BEFORE"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base="HEAD~1"; fi
+          files=$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.ts' '*.tsx' '*.json' '*.jsonc')
+          if [ -n "$files" ]; then node_modules/.bin/biome check --max-diagnostics=none $files; fi
+
   image:
     name: Build and push the image
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:

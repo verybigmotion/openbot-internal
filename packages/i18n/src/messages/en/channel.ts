@@ -72,6 +72,9 @@ export const messages = defineMessages("channel", {
   "channel.settings.isolated": "Keep memories in this channel",
   "channel.settings.isolatedDescription":
     "Agents save what they learn here as channel memories. Their other chats do not see them.",
+  "channel.settings.mentionsOnly": "Answer only when tagged",
+  "channel.settings.mentionsOnlyDescription":
+    "Agents answer a message only when it tags them with @ or replies to one of their messages. Other messages stay in the chat without an answer.",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Every member",
   "channel.settings.browserNone": "No one",

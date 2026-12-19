@@ -187,6 +187,15 @@ export type ChannelActor = { id: string; name: string; unusableAgentIds?: Readon
 
 const CHANNEL_HANDOFF_AUTHOR_PREFIX = "agent:";
 
+const EVERYONE_ANYWHERE = /(?<![\p{L}\p{N}_])@everyone(?![\p{L}\p{N}_'’-])/iu;
+
+function mentionsName(text: string, name: string): boolean {
+  const trimmed = name.trim();
+  if (!trimmed) return false;
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}_])@${escaped}(?![\\p{L}\\p{N}_])`, "iu").test(text);
+}
+
 function withoutFolders({ folders: _folders, ...channel }: Channel): Channel {
   return channel;
 }
@@ -796,6 +805,11 @@ export class ChannelService {
       return result;
     }
     if (channel.archived) return yield* channelFailure(new Error(sourceText("error.backend.channelArchived")));
+    if (command.type === "set-reply-mode") {
+      const result = yield* channelSync(() => this.store.update({ ...channel, replyMode: command.mode }, {}, operationId));
+      this.publish(channel.id);
+      return result;
+    }
     if (command.type === "set-retry") {
       const tasks =
         command.rule === "wait"
@@ -839,7 +853,21 @@ export class ChannelService {
         const allTasks = yield* channelSync(() => this.store.tasks(current.id));
         const open = allTasks.filter((task) => !terminal(task));
         const eligible = this.eligibleMembers(current).filter((agentId) => !unusableBy(actor, agentId));
-        const recipients = this.#recipients(eligible, text, command.recipientAgentId);
+        const mentionsOnly = current.replyMode === "mentions";
+        const recipients = mentionsOnly
+          ? this.#mentionedAnywhere(eligible, text, command.recipientAgentId)
+          : this.#recipients(eligible, text, command.recipientAgentId);
+        const repliesToAgent = referenced?.author.kind === "agent" && eligible.includes(referenced.author.id);
+        if (mentionsOnly && !recipients.length && !repliesToAgent) {
+          const unanswered = this.message(current.id, null, { kind: "member", id: actor.id, name: actor.name }, text, id);
+          unanswered.message.replyToMessageId = command.replyToMessageId;
+          if (committed) unanswered.message.attachments = committed.attachments;
+          const result = yield* channelSync(() =>
+            this.store.update(current, { messages: [unanswered], tasks: [] }, operationId),
+          );
+          const none: ChannelTask[] = [];
+          return { current, continued: none, affected: none, resumed: none, message: unanswered, result, tasks: none };
+        }
         const runningRequest = open.length === 1 && open[0]?.state === "running" ? open[0].requestMessageId : null;
         const runningRequestMessage = runningRequest
           ? yield* channelSync(() => this.store.message(current.id, runningRequest))
@@ -1400,7 +1428,9 @@ export class ChannelService {
 
   namedAgents(channelId: string, text: string): string[] {
     if (!this.store.exists(channelId)) return [];
-    const eligible = this.eligibleMembers(this.store.get(channelId));
+    const channel = this.store.get(channelId);
+    const eligible = this.eligibleMembers(channel);
+    if (channel.replyMode === "mentions") return this.#mentionedAnywhere(eligible, text, null);
     const address = leadingAddress(text);
     const mentions = address.mentions.map((mention) => mention.id).filter((agentId) => eligible.includes(agentId));
     return mentions.length || address.everyone ? mentions : this.#typedAddress(eligible, text.slice(address.end));
@@ -1414,6 +1444,24 @@ export class ChannelService {
         ...(recipientAgentId ? [recipientAgentId] : []),
         ...(mentions.length || address.everyone ? mentions : this.#typedAddress(eligible, text.slice(address.end))),
         ...(address.everyone ? eligible : []),
+      ]),
+    ];
+  }
+
+  #mentionedAnywhere(eligible: readonly string[], text: string, recipientAgentId: string | null | undefined): string[] {
+    const tagged = chatTagReferences(text).flatMap((reference) =>
+      reference.kind === "agent" && eligible.includes(reference.id) ? [reference.id] : [],
+    );
+    const typed = this.hooks
+      .agents()
+      .filter((agent) => eligible.includes(agent.id) && mentionsName(text, agent.name))
+      .map((agent) => agent.id);
+    return [
+      ...new Set([
+        ...(recipientAgentId ? [recipientAgentId] : []),
+        ...tagged,
+        ...typed,
+        ...(EVERYONE_ANYWHERE.test(text) ? eligible : []),
       ]),
     ];
   }

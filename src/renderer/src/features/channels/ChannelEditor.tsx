@@ -287,6 +287,10 @@ export function ChannelEditor(props: ChannelEditorProps) {
     if (rule === "lead") return t("channel.retry.lead");
     return t("channel.retry.wait");
   };
+  const replyModeSettings = () => {
+    const current = channel();
+    return current && channels.replyModeSettings(current);
+  };
   const retrySettings = () => {
     const current = channel();
     return current && channels.retrySettings(current);
@@ -405,6 +409,18 @@ export function ChannelEditor(props: ChannelEditorProps) {
               <span class="ui-field-limit">{t("channel.retry.cost")}</span>
             </Show>
           </SettingsField>
+        )}
+      </Show>
+      <Show when={replyModeSettings()}>
+        {(settings) => (
+          <SwitchField
+            checked={settings().mentionsOnly}
+            onChange={(mentionsOnly) => {
+              if (mentionsOnly !== settings().mentionsOnly) void settings().onChange(mentionsOnly);
+            }}
+            label={t("channel.settings.mentionsOnly")}
+            description={t("channel.settings.mentionsOnlyDescription")}
+          />
         )}
       </Show>
       <Show when={channels.browserSupported()}>

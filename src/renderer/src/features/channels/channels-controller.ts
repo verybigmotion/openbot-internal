@@ -54,6 +54,7 @@ export interface ChannelsEnvironment {
   deletesAnyMessage: () => boolean;
   taskCancelSupported: () => boolean;
   taskRetrySupported: () => boolean;
+  replyModeSupported: () => boolean;
   isolationSupported: () => boolean;
   browserSupported: () => boolean;
   pictureSupported: () => boolean;
@@ -715,6 +716,19 @@ export function createChannelsController(env: ChannelsEnvironment) {
             hasLead: Boolean(channel.leadAgentId),
             onRule: (rule: ChannelRetryRule) =>
               command({ type: "set-retry", channelId: channel.id, operationId: crypto.randomUUID(), rule }),
+          }
+        : undefined,
+    replyModeSettings: (channel: Channel) =>
+      supported() && env.replyModeSupported() && !channel.archived
+        ? {
+            mentionsOnly: channel.replyMode === "mentions",
+            onChange: (mentionsOnly: boolean) =>
+              command({
+                type: "set-reply-mode",
+                channelId: channel.id,
+                operationId: crypto.randomUUID(),
+                mode: mentionsOnly ? "mentions" : "all",
+              }),
           }
         : undefined,
     isolationSupported: () => supported() && env.isolationSupported(),

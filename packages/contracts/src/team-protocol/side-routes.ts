@@ -11,6 +11,7 @@ import {
   withChannelPicture,
 } from "./channel-picture-v1";
 import { withChannelSeenSubtasks } from "./channel-seen-subtasks-v1";
+import { channelReplyModeRequest, withChannelReplyMode } from "./channel-reply-mode-v1";
 import { channelRetryRequest, withChannelRetry } from "./channel-task-retry-v1";
 import { withChannelTaskStarts } from "./channel-task-starts-v1";
 import { withChannelTaskWaits } from "./channel-task-waits-v1";
@@ -37,6 +38,7 @@ export interface TeamSideRouteOptions {
   channelPicture?: boolean;
   channelBrowser?: boolean;
   channelTaskRetry?: boolean;
+  channelReplyMode?: boolean;
   channelSeenSubtasks?: boolean;
   channelTaskWaits?: boolean;
   channelTaskWaitsV2?: boolean;
@@ -55,6 +57,8 @@ export interface TeamSideRouteCodec {
 
 const CHANNEL_CODEC: TeamSideRouteCodec = {
   request: (path, value, options) => {
+    const replyMode = options?.channelReplyMode && channelReplyModeRequest(path, value);
+    if (replyMode) return replyMode;
     const retry = options?.channelTaskRetry && channelRetryRequest(path, value);
     if (retry) return retry;
     const projected = channelRequest(path, value);
@@ -64,7 +68,9 @@ const CHANNEL_CODEC: TeamSideRouteCodec = {
   },
   response: (path, status, value, options) => {
     const base = channelResponse(path, status, value);
-    const projected = options?.channelTaskRetry && status < 400 ? withChannelRetry(path, base, value) : base;
+    const retried = options?.channelTaskRetry && status < 400 ? withChannelRetry(path, base, value) : base;
+    const projected =
+      options?.channelReplyMode && status < 400 ? withChannelReplyMode(path, retried, value) : retried;
     const extended =
       options?.historyExtent && status < 400 && isChannelHistoryExtentRoute(path)
         ? withChannelHistoryExtent(projected, value)
@@ -94,7 +100,10 @@ const CHANNEL_PICTURE_CODEC: TeamSideRouteCodec = {
   response: (path, status, value, options) => {
     const base = channelPictureRoute.response(status, value);
     if (status >= 400) return base;
-    const projected = options?.channelTaskRetry ? withChannelRetry(CHANNEL_ROUTES.command, base, value) : base;
+    const retried = options?.channelTaskRetry ? withChannelRetry(CHANNEL_ROUTES.command, base, value) : base;
+    const projected = options?.channelReplyMode
+      ? withChannelReplyMode(CHANNEL_ROUTES.command, retried, value)
+      : retried;
     const isolated = options?.channelIsolation
       ? withChannelIsolation(CHANNEL_ROUTES.command, projected, value)
       : projected;

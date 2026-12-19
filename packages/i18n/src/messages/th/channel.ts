@@ -69,6 +69,9 @@ export const messages = {
   "channel.settings.folders.toastRemoved": "สมาชิกของ {channel} เปลี่ยนแปลงไฟล์ใน {folder} ไม่ได้อีกต่อไป",
   "channel.settings.isolated": "เก็บความจำไว้ในช่องนี้",
   "channel.settings.isolatedDescription": "เอเจนต์จะบันทึกสิ่งที่เรียนรู้ที่นี่เป็นความจำของช่อง แชทอื่นของเอเจนต์จะไม่เห็นความจำนี้",
+  "channel.settings.mentionsOnly": "ตอบเฉพาะเมื่อถูกแท็ก",
+  "channel.settings.mentionsOnlyDescription":
+    "เอเจนต์จะตอบเฉพาะข้อความที่แท็กด้วย @ หรือข้อความที่ตอบกลับข้อความของเอเจนต์ ข้อความอื่นจะอยู่ในแชตโดยไม่มีคำตอบ",
   "channel.settings.browser": "เบราว์เซอร์",
   "channel.settings.browserEveryone": "สมาชิกทุกคน",
   "channel.settings.browserNone": "ไม่มีใคร",

@@ -73,6 +73,9 @@ export const messages = {
   "channel.settings.isolated": "Herinneringen in dit kanaal houden",
   "channel.settings.isolatedDescription":
     "Agenten bewaren wat ze hier leren als kanaalherinneringen. Hun andere chats zien ze niet.",
+  "channel.settings.mentionsOnly": "Alleen antwoorden bij vermelding",
+  "channel.settings.mentionsOnlyDescription":
+    "Agenten antwoorden alleen als een bericht ze met @ vermeldt of op een van hun berichten reageert. Andere berichten blijven zonder antwoord in de chat.",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Alle leden",
   "channel.settings.browserNone": "Niemand",
