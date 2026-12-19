@@ -806,7 +806,9 @@ export class ChannelService {
     }
     if (channel.archived) return yield* channelFailure(new Error(sourceText("error.backend.channelArchived")));
     if (command.type === "set-reply-mode") {
-      const result = yield* channelSync(() => this.store.update({ ...channel, replyMode: command.mode }, {}, operationId));
+      const result = yield* channelSync(() =>
+        this.store.update({ ...channel, replyMode: command.mode }, {}, operationId),
+      );
       this.publish(channel.id);
       return result;
     }
@@ -859,7 +861,13 @@ export class ChannelService {
           : this.#recipients(eligible, text, command.recipientAgentId);
         const repliesToAgent = referenced?.author.kind === "agent" && eligible.includes(referenced.author.id);
         if (mentionsOnly && !recipients.length && !repliesToAgent) {
-          const unanswered = this.message(current.id, null, { kind: "member", id: actor.id, name: actor.name }, text, id);
+          const unanswered = this.message(
+            current.id,
+            null,
+            { kind: "member", id: actor.id, name: actor.name },
+            text,
+            id,
+          );
           unanswered.message.replyToMessageId = command.replyToMessageId;
           if (committed) unanswered.message.attachments = committed.attachments;
           const result = yield* channelSync(() =>

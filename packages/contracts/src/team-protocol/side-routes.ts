@@ -10,8 +10,8 @@ import {
   withChannelDraftPicture,
   withChannelPicture,
 } from "./channel-picture-v1";
-import { withChannelSeenSubtasks } from "./channel-seen-subtasks-v1";
 import { channelReplyModeRequest, withChannelReplyMode } from "./channel-reply-mode-v1";
+import { withChannelSeenSubtasks } from "./channel-seen-subtasks-v1";
 import { channelRetryRequest, withChannelRetry } from "./channel-task-retry-v1";
 import { withChannelTaskStarts } from "./channel-task-starts-v1";
 import { withChannelTaskWaits } from "./channel-task-waits-v1";
@@ -69,8 +69,7 @@ const CHANNEL_CODEC: TeamSideRouteCodec = {
   response: (path, status, value, options) => {
     const base = channelResponse(path, status, value);
     const retried = options?.channelTaskRetry && status < 400 ? withChannelRetry(path, base, value) : base;
-    const projected =
-      options?.channelReplyMode && status < 400 ? withChannelReplyMode(path, retried, value) : retried;
+    const projected = options?.channelReplyMode && status < 400 ? withChannelReplyMode(path, retried, value) : retried;
     const extended =
       options?.historyExtent && status < 400 && isChannelHistoryExtentRoute(path)
         ? withChannelHistoryExtent(projected, value)
