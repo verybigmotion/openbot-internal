@@ -11,6 +11,7 @@ import {
 } from "@openbot/contracts/extension-sign-in";
 import { type FollowUpPreferences, isFollowUpPreferences } from "@openbot/contracts/follow-up-preferences";
 import type { AccountSession, AvatarColor, AvatarImageInput } from "@openbot/contracts/ipc";
+import { type MobileConnectTicket, parseMobileConnectUrl } from "@openbot/contracts/mobile-connect";
 import { isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import type { AccountDeletionCalls } from "@openbot/ui/features/settings/AccountDeletionRow";
 import { currentText } from "@openbot/ui/text";
@@ -29,6 +30,7 @@ export interface WebAccountCalls {
   denyExtensionSignIn: (id: string, snooze: ExtensionSignInSnooze | null) => Promise<ExtensionSignInDenial>;
   unsnoozeExtensionSignIn: () => Promise<void>;
   accountDeletion: AccountDeletionCalls;
+  createMobileConnect: (hostId: string) => Promise<MobileConnectTicket>;
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -110,6 +112,21 @@ export function createWebAccountCalls(
     async setChatColor(color) {
       await request("v1/me/chat-color", { method: "PUT", body: JSON.stringify({ chatColor: color }) });
       await onAccountChanged();
+    },
+    async createMobileConnect(hostId) {
+      const value = await (
+        await request(`v2/remote/hosts/${encodeURIComponent(hostId)}/mobile-connect`, { method: "POST", body: "{}" })
+      )
+        .json()
+        .catch(() => null);
+      if (
+        !isDynamicRecord(value) ||
+        !isString(value.qrData) ||
+        !parseMobileConnectUrl(value.qrData) ||
+        !isNumber(value.expiresAt)
+      )
+        throw new Error(errorMessage(null));
+      return { qrData: value.qrData, expiresAt: value.expiresAt };
     },
     async listSessions() {
       const value = await (await request("v1/me/sessions")).json().catch(() => null);

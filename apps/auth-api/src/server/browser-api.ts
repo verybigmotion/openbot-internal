@@ -22,6 +22,7 @@ import {
   parseLicenseRenewalRequest,
   parseLicenseUsersRequest,
 } from "@openbot/contracts/license";
+import { createMobileConnectUrl } from "@openbot/contracts/mobile-connect";
 import { parsePromotionCode } from "@openbot/contracts/promotion-code";
 import { isReferralCode } from "@openbot/contracts/referral";
 import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
@@ -84,6 +85,7 @@ export interface BrowserApiServices {
     | "listAccountSessions"
     | "revokeAccountSession"
     | "createServerClaimForUser"
+    | "issueBrowserMobileAuthTicket"
   >;
   remote: Pick<
     RemoteControlPlane,
@@ -103,6 +105,7 @@ export interface BrowserApiServices {
     | "revokeInvite"
     | "changeMembership"
     | "hostAsset"
+    | "memberMobileConnectHost"
     | "emailableInvite"
     | "createOwnerTransfer"
     | "pendingOwnerTransfer"
@@ -449,6 +452,15 @@ const handleBrowserOperation = Effect.fn("BrowserApi.handleOperation")(function*
         ? yield* services.hostLogo(hostId, logoKey)
         : null;
     return logo ?? failure(404, "host_logo_not_found", "The host has no logo.");
+  }
+  const [, mobileConnectHostId] = /^v2\/remote\/hosts\/([^/]+)\/mobile-connect$/u.exec(path) ?? [];
+  if (mobileConnectHostId !== undefined && request.method === "POST") {
+    const host = yield* services.remote.memberMobileConnectHost(user.id, decodeURIComponent(mobileConnectHostId));
+    const issued = yield* services.auth.issueBrowserMobileAuthTicket(user.id, services.sourceIp(request), host);
+    return json({
+      qrData: createMobileConnectUrl({ apiUrl: new URL(request.url).origin, ticket: issued.ticket, host }),
+      expiresAt: issued.expiresAt,
+    });
   }
   const account = yield* handleAccount(request, path, token, user, services);
   if (account) return account;

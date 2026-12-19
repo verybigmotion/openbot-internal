@@ -5,6 +5,10 @@ on:
     branches: [aws]
     paths:
       - apps/auth-api/**
+      - src/renderer/**
+      - packages/ui/**
+      - packages/contracts/**
+      - packages/i18n/**
       - scripts/deploy-auth-api.ts
       - scripts/auth-api-objects-worker.ts
       - .github/workflows/aws-account-service.yml
@@ -40,6 +44,13 @@ jobs:
 
       - name: Set up Bun
         uses: ./.github/actions/setup-bun
+
+      - name: Check account service types
+        working-directory: apps/auth-api
+        run: bun run typecheck
+
+      - name: Check renderer types
+        run: bun run typecheck:renderer
 
       - name: Deploy
         working-directory: apps/auth-api

@@ -15,6 +15,7 @@ import {
   Keyboard,
   SettingsSection,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   SwitchField,
   Tabs,
@@ -35,9 +36,11 @@ import { NotificationMatrix, NotificationScopeTitle } from "@openbot/ui/features
 import { NotificationRules } from "@openbot/ui/features/settings/NotificationRules";
 import { SendShortcutSelect } from "@openbot/ui/features/settings/SendShortcutSelect";
 import { SettingsDialogShell, type SettingsPagePlacement } from "@openbot/ui/features/settings/SettingsDialogShell";
+import { SettingsMobileConnectTab } from "@openbot/ui/features/settings/SettingsMobileConnectTab";
 import { SettingsProfileTab } from "@openbot/ui/features/settings/SettingsProfileTab";
 import { SidebarChatOrderSelect } from "@openbot/ui/features/settings/SidebarChatOrderSelect";
 import { SoundChoiceSelect } from "@openbot/ui/features/settings/SoundChoiceSelect";
+import { createSettingsMobileConnectStore } from "@openbot/ui/features/settings/stores/mobile-connect-store";
 import { createSettingsProfileStore } from "@openbot/ui/features/settings/stores/profile-store";
 import { TalkKeyRecorder } from "@openbot/ui/features/settings/TalkKeyRecorder";
 import { TextStyleRows } from "@openbot/ui/features/settings/TextStyleRows";
@@ -66,7 +69,7 @@ import { setWebChatBackground, useWebChatBackground } from "./web-chat-backgroun
 import { setWebGeminiLive, setWebLiveVoice, useWebGeminiLive, useWebLiveVoice } from "./web-live-voice";
 import type { WebNotificationSettings } from "./web-notification-settings";
 
-const TABS = ["profile", "preferences", "proactivity", "keyboard", "referral"] as const;
+const TABS = ["profile", "preferences", "mobile-connect", "proactivity", "keyboard", "referral"] as const;
 type WebAccountSettingsTab = (typeof TABS)[number];
 
 const TAB_ITEMS = {
@@ -79,6 +82,11 @@ const TAB_ITEMS = {
     titleKey: "webClient.settings.preferences.title",
     descriptionKey: "webClient.settings.preferences.description",
     icon: SlidersHorizontal,
+  },
+  "mobile-connect": {
+    titleKey: "settings.tab.mobileConnect.title",
+    descriptionKey: "settings.tab.mobileConnect.description",
+    icon: Smartphone,
   },
   proactivity: {
     titleKey: "followUps.title",
@@ -182,7 +190,12 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
     () => props.open && activeTab() === "referral",
   );
   const navItem = () => TAB_ITEMS[activeTab()];
-  const visibleTabs = () => TABS.filter((tab) => tab !== "proactivity" || props.followUpSettings !== undefined);
+  const visibleTabs = () =>
+    TABS.filter(
+      (tab) =>
+        (tab !== "proactivity" || props.followUpSettings !== undefined) &&
+        (tab !== "mobile-connect" || props.server !== undefined),
+    );
   const openFocusRequest = () => (props.open ? (props.notificationFocusRequest ?? null) : null);
   const focusOnRules = (serverId: string) =>
     props.notifications.rules.servers().some((server) => server.id === serverId);
@@ -293,6 +306,33 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
               <FollowUpSettingsPanel settings={settings()} />
             </Tabs.Content>
           )}
+        </Show>
+
+        <Show when={props.server} keyed>
+          {(server) => {
+            const mobileConnect = createSettingsMobileConnectStore(
+              {
+                get open() {
+                  return props.open;
+                },
+                onCreateMobileConnect: () => props.calls.createMobileConnect(server.id),
+              },
+              () => activeTab() === "mobile-connect",
+            );
+            return (
+              <Tabs.Content value="mobile-connect" class="settings-modal-tab-panel" data-tab="mobile-connect">
+                <SettingsMobileConnectTab
+                  store={mobileConnect}
+                  pairingDescription={t("server.local.pairingHost", { name: server.name })}
+                  canCreateTicket={true}
+                  canCancelTicket={false}
+                  canManageLink={false}
+                  canRevokeDevice={false}
+                  canSetRoute={false}
+                />
+              </Tabs.Content>
+            );
+          }}
         </Show>
 
         <Tabs.Content value="keyboard" class="settings-modal-tab-panel" data-tab="keyboard">

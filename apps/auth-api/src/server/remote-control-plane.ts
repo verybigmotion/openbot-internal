@@ -2996,6 +2996,24 @@ export class RemoteControlPlane {
     (operation) => operation.pipe(Effect.provide(this.#layer)),
   ).bind(this);
 
+  readonly memberMobileConnectHost = Effect.fn("RemoteControlPlane.memberMobileConnectHost")(
+    function* (
+      this: RemoteControlPlane,
+      userId: string,
+      hostId: string,
+    ): Effect.fn.Return<MobileConnectHostBinding, RemoteFailure, RemoteDependencies> {
+      yield* this.#requireRole(hostId, userId, ["owner", "admin", "member"]);
+      const devicePublicKey = (yield* this.#host(hostId))?.device_public_key;
+      if (!devicePublicKey)
+        return yield* new RemoteControlPlaneError(404, "host_not_found", "The remote host does not exist.");
+      const fingerprint = yield* sha256(devicePublicKey).pipe(
+        Effect.mapError((error) => (error instanceof RemoteControlPlaneError ? error : new RemoteOperationError({}))),
+      );
+      return { hostId, fingerprint };
+    },
+    (operation) => operation.pipe(Effect.provide(this.#layer)),
+  ).bind(this);
+
   readonly assertHostOwner = Effect.fn("RemoteControlPlane.assertHostOwner")(
     function* (
       this: RemoteControlPlane,

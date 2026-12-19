@@ -901,6 +901,32 @@ export class AuthService {
     (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),
   ).bind(this);
 
+  readonly issueBrowserMobileAuthTicket = Effect.fn("AuthService.issueBrowserMobileAuthTicket")(
+    function* (
+      this: AuthService,
+      userId: string,
+      sourceIp: string,
+      host: MobileConnectHostBinding,
+    ): Effect.fn.Return<{ ticket: string; expiresAt: number }, AuthWorkflowFailure, AuthDependencies> {
+      const dependencies = yield* AuthDependencies;
+      const now = dependencies.now();
+      yield* this.#enforceRateLimit(`mobile-ticket:user:${userId}`, 30, now);
+      yield* this.#enforceRateLimit(`mobile-ticket:ip:${normalizeSourceIp(sourceIp)}`, 60, now);
+      const ticket = randomToken();
+      const expiresAt = now + TEAM_TICKET_TTL_MS;
+      yield* dependencies.repository.replaceMobileAuthTicket({
+        host,
+        ticketHash: yield* sha256(ticket),
+        userId,
+        serverId: MOBILE_CONNECT_SERVER_ID,
+        createdAt: now,
+        expiresAt,
+      });
+      return { ticket, expiresAt };
+    },
+    (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),
+  ).bind(this);
+
   readonly cancelMobileAuthTickets = Effect.fn("AuthService.cancelMobileAuthTickets")(
     function* (
       this: AuthService,
