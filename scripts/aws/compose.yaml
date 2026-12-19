@@ -1,0 +1,17 @@
+services:
+  openbot:
+    image: ${OPENBOT_IMAGE:?}
+    container_name: openbot
+    restart: unless-stopped
+    security_opt:
+      - seccomp=./seccomp.json
+      - no-new-privileges:true
+    shm_size: 1g
+    stop_grace_period: 60s
+    volumes:
+      - /srv/openbot-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "5"

@@ -1,0 +1,111 @@
+name: AWS image
+
+on:
+  push:
+    branches: [aws]
+  workflow_dispatch:
+
+concurrency:
+  group: aws-image
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build and push the image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      AWS_REGION: eu-central-1
+      ECR_REPOSITORY: openbot
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Install a virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xvfb
+
+      - name: Install provider runtimes
+        run: |
+          bun scripts/install-codex-runtime.ts linux x64
+          bun scripts/install-claude-runtime.ts linux x64
+          bun scripts/install-grok-runtime.ts linux x64
+
+      - name: Build AppImage
+        run: bun run dist:linux
+
+      - name: Name the image
+        id: name
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$version-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the image
+        shell: bash
+        run: |
+          set -euo pipefail
+          appImages=(dist/*.AppImage)
+          test "${#appImages[@]}" = 1
+          mkdir image
+          mv "${appImages[0]}" image/OpenBot.AppImage
+          docker build --file docker/Dockerfile --platform linux/amd64 \
+            --build-arg "VERSION=$VERSION" --build-arg "REVISION=$GITHUB_SHA" \
+            --tag openbot:build image
+        env:
+          VERSION: ${{ steps.name.outputs.version }}
+
+      - name: Start and stop the image
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker logs openbot' ERR
+          docker run --detach --name openbot --shm-size 1g \
+            --security-opt seccomp=docker/seccomp.json --security-opt no-new-privileges:true openbot:build
+          status=
+          for _ in $(seq 1 120); do
+            if docker exec openbot test -S /run/openbot/control.sock; then
+              status=$(docker exec openbot openbot status)
+              grep -Fxq "Account: loading" <<<"$status" || break
+            fi
+            sleep 1
+          done
+          echo "$status"
+          grep -Fxq "OpenBot $VERSION" <<<"$status"
+          docker stop --time 60 openbot
+          test "$(docker inspect openbot --format '{{.State.ExitCode}}')" = 0
+        env:
+          VERSION: ${{ steps.name.outputs.version }}
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_IMAGE_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Push the image
+        shell: bash
+        run: |
+          set -euo pipefail
+          registry=$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          docker tag openbot:build "$registry/$ECR_REPOSITORY:$TAG"
+          docker push "$registry/$ECR_REPOSITORY:$TAG"
+          echo "Image: $registry/$ECR_REPOSITORY:$TAG" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          TAG: ${{ steps.name.outputs.tag }}
