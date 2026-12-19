@@ -6,6 +6,10 @@ on:
     paths-ignore:
       - docs/**
       - scripts/aws/**
+      - apps/auth-api/**
+      - remote/**
+      - scripts/deploy-auth-api.ts
+      - .github/workflows/aws-account-service.yml
   workflow_dispatch:
 
 concurrency:

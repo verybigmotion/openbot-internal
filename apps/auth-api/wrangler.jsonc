@@ -656,6 +656,216 @@
           "simple": { "limit": 20, "period": 60 }
         }
       ]
+    },
+    "appscale": {
+      "name": "openbot-appscale",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "openbot.appscale.team", "custom_domain": true }],
+      "triggers": {
+        "crons": ["*/5 * * * *", "*/1 * * * *"]
+      },
+      "secrets": {
+        "required": [
+          "EMAIL_SMTP_PASSWORD",
+          "SKILLS_ADMIN_TOKEN",
+          "SITE_REPORT_HASH_SECRET",
+          "REMOTE_TICKET_PRIVATE_JWK",
+          "REMOTE_TICKET_PUBLIC_JWKS",
+          "REMOTE_AUTH_WEBHOOK_SECRET"
+        ]
+      },
+      "vars": {
+        "AUTH_EXPOSE_DEVELOPMENT_CODE": "false",
+        "EMAIL_SMTP_HOST": "email-smtp.eu-central-1.amazonaws.com",
+        "EMAIL_SMTP_PORT": "465",
+        "EMAIL_SMTP_USERNAME": "AKIA6M3XCUELRIF6M6I6",
+        "EMAIL_SMTP_OVERFLOW_USERNAME": "",
+        "EMAIL_SMTP_OVERFLOW_2_USERNAME": "",
+        "EMAIL_SMTP_OVERFLOW_3_USERNAME": "",
+        "EMAIL_FROM": "no_reply@openbot.appscale.team",
+        "EMAIL_REPLY_TO": "",
+        "EMAIL_LICENSE_REPLY_TO": "",
+        "EMAIL_LICENSE_FROM": "",
+        "SITE_PUBLISH_ENABLED": "false",
+        "SITE_COOKIE_ISOLATION_READY": "false",
+        "REMOTE_TICKET_KEY_ID": "appscale-1",
+        "REMOTE_SIGNAL_URL": "wss://signal.openbot.appscale.team/v1/signal",
+        "REMOTE_SIGNAL_HOMES": "",
+        "REMOTE_AUTH_WEBHOOK_URL": "https://signal.openbot.appscale.team/internal/auth-events",
+        "REMOTE_AUTH_WEBHOOK_URLS": "",
+        "SIGNAL_ENTRY_ZONE_ID": "",
+        "HOSTED_SERVERS_ENABLED": "false",
+        "CF_ACCESS_TEAM_DOMAIN": "",
+        "CF_ACCESS_ADMIN_AUD": "",
+        "GITHUB_APP_CLIENT_ID": "",
+        "APNS_TEAM_ID": "",
+        "APNS_TOPIC": "",
+        "HOST_STATE_MODE": "off",
+        "HOST_TRUTH_MODE": "off",
+        "HOST_TRUTH_SOURCE": "d1",
+        "ACCOUNT_LIVE_TICKETS": "on",
+        "ACCOUNT_LIVE_HOSTS": "on",
+        "HOST_LIST_COPY_MODE": "off",
+        "SESSION_START_TICKET": "on",
+        "BILLING_D1_MODE": "off",
+        "BILLING_D1_REPLICA_READS": "off",
+        "APPS_D1_MODE": "off",
+        "APPS_D1_REPLICA_READS": "off",
+        "HOST_D1_MODE": "off",
+        "SIGNIN_D1_MODE": "off",
+        "SIGNIN_D1_MAIN_READS": "on",
+        "SIGNIN_D1_COMPARE_SAMPLE": "100",
+        "BILLING_OBJECT_MODE": "compare",
+        "BILLING_OBJECT_COMPARE_SAMPLE": "1",
+        "SESSION_TRUTH_MODE": "off",
+        "SESSION_TRUTH_SOURCE": "d1",
+        "ACTIVITY_TRUTH_MODE": "object",
+        "AUTH_EVENT_PUSH": "on",
+        "SESSION_DIRECTORY_FILL": "on",
+        "TRUTH_COUNTER_SINK": "object",
+        "TICKET_TRUTH_MODE": "off",
+        "MEMBERSHIP_TRUTH_MODE": "off",
+        "TRUTH_LOCAL_CACHE": "off",
+        "SIGNAL_ROUTE_CACHE": "off",
+        "SERVER_WALLET_CACHE": "off",
+        "TOKEN_OWNER_READS": "off",
+        "HOSTED_SERVER_D1_CUTS": "off",
+        "TRUTH_ADD_BACK_CUTS": "list-store,hosted-list,claim,hosted-lifecycle,credits",
+        "TRUTH_OBJECT_RESTORE": "on",
+        "EXTENSION_SIGN_IN_LIST_MODE": "off",
+        "CATALOG_CACHE": "off",
+        "SITE_UPLOAD_BATCH_READS": "off",
+        "SESSION_FEED_SHARED": "off"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "HOST_STATE", "class_name": "HostState" },
+          { "name": "ACCOUNT_LIVE", "class_name": "AccountLive" },
+          { "name": "APNS_PROVIDER_TOKEN", "class_name": "ApnsProviderToken" },
+          { "name": "TRUTH_COUNTERS", "class_name": "TruthCounterSink" },
+          { "name": "HOST_COPY_SINK", "class_name": "HostCopySink" }
+        ]
+      },
+      "migrations": [
+        { "tag": "host-state-v1", "new_sqlite_classes": ["HostState"] },
+        { "tag": "account-live-v1", "new_sqlite_classes": ["AccountLive"] },
+        { "tag": "apns-provider-token-v1", "new_sqlite_classes": ["ApnsProviderToken"] }
+      ],
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "openbot-appscale-auth",
+          "database_id": "e6cac791-bfba-45a3-8ee1-ad430a01a631",
+          "migrations_dir": "migrations"
+        },
+        {
+          "binding": "BILLING_DB",
+          "database_name": "openbot-appscale-billing",
+          "database_id": "c6a53351-b7da-415c-9eb2-8bfc5345925d",
+          "migrations_dir": "migrations-billing"
+        },
+        {
+          "binding": "APPS_DB",
+          "database_name": "openbot-appscale-apps",
+          "database_id": "ebd6fdf8-352b-4a07-a961-54ca0214c6cc",
+          "migrations_dir": "migrations-apps"
+        },
+        {
+          "binding": "HOST_DB",
+          "database_name": "openbot-appscale-hosts",
+          "database_id": "0de909ad-2818-471a-b1e2-261ab4b0978d",
+          "migrations_dir": "migrations-hosts"
+        },
+        {
+          "binding": "SIGNIN_DB",
+          "database_name": "openbot-appscale-signin",
+          "database_id": "56130805-673f-4fda-aa58-5c9ac47d6a86",
+          "migrations_dir": "migrations-signin"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "AVATARS",
+          "bucket_name": "openbot-appscale-avatars"
+        },
+        {
+          "binding": "SKILLS",
+          "bucket_name": "openbot-appscale-skills"
+        },
+        {
+          "binding": "SITES",
+          "bucket_name": "openbot-appscale-sites"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "MARKETPLACE_INGRESS_RATE_LIMITER",
+          "namespace_id": "2026082707",
+          "simple": { "limit": 300, "period": 60 }
+        },
+        {
+          "name": "MARKETPLACE_MUTATION_RATE_LIMITER",
+          "namespace_id": "2026082708",
+          "simple": { "limit": 30, "period": 60 }
+        },
+        {
+          "name": "MARKETPLACE_UPLOAD_RATE_LIMITER",
+          "namespace_id": "2026082709",
+          "simple": { "limit": 5, "period": 60 }
+        },
+        {
+          "name": "SITE_REPORT_RATE_LIMITER",
+          "namespace_id": "2026083103",
+          "simple": { "limit": 10, "period": 60 }
+        },
+        {
+          "name": "GITHUB_TOKEN_RATE_LIMITER",
+          "namespace_id": "2026092913",
+          "simple": { "limit": 30, "period": 60 }
+        },
+        {
+          "name": "LIVE_ACTIVITY_RATE_LIMITER",
+          "namespace_id": "2026092903",
+          "simple": { "limit": 300, "period": 60 }
+        },
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          "namespace_id": "2026110803",
+          "simple": { "limit": 3, "period": 60 }
+        },
+        {
+          "name": "WATCH_TICKET_RATE_LIMITER",
+          "namespace_id": "2026112503",
+          "simple": { "limit": 30, "period": 60 }
+        },
+        {
+          "name": "AUTH_IP_RATE_LIMITER",
+          "namespace_id": "2026112851",
+          "simple": { "limit": 60, "period": 60 }
+        },
+        {
+          "name": "AUTH_TICKET_IP_RATE_LIMITER",
+          "namespace_id": "2026112852",
+          "simple": { "limit": 600, "period": 60 }
+        },
+        {
+          "name": "CONTACT_IP_RATE_LIMITER",
+          "namespace_id": "2026112853",
+          "simple": { "limit": 10, "period": 60 }
+        },
+        {
+          "name": "NEAR_RELAY_RATE_LIMITER",
+          "namespace_id": "2026112861",
+          "simple": { "limit": 120, "period": 60 }
+        },
+        {
+          "name": "NEAR_CREATE_RATE_LIMITER",
+          "namespace_id": "2026112862",
+          "simple": { "limit": 20, "period": 60 }
+        }
+      ]
     }
   }
 }

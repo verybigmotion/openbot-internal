@@ -23,6 +23,7 @@ const bunExecutable = process.execPath;
 const wranglerExecutable = join(projectRoot, "node_modules", ".bin", `wrangler${executableSuffix}`);
 const cloudflareEnvironment = readCloudflareEnvironment(process.argv.slice(2));
 const environmentArgs = cloudflareEnvironment ? ["--env", cloudflareEnvironment] : [];
+const keepsCloudflareToken = process.env.CI === "true";
 
 async function main(): Promise<void> {
   if (!cloudflareEnvironment) {
@@ -93,7 +94,7 @@ async function main(): Promise<void> {
     });
   }
   const environment = { ...process.env };
-  delete environment.CLOUDFLARE_API_TOKEN;
+  if (!keepsCloudflareToken) delete environment.CLOUDFLARE_API_TOKEN;
   await deployObjectsWorker(
     apiRoot,
     objectSecrets((name) => (process.env[name]?.trim() ? requiredSecret(name) : undefined)),
@@ -188,7 +189,7 @@ async function run(
 ): Promise<void> {
   await new Promise<void>((resolveProcess, rejectProcess) => {
     const environment = { ...process.env, ...options.env };
-    if (executable === wranglerExecutable) delete environment.CLOUDFLARE_API_TOKEN;
+    if (executable === wranglerExecutable && !keepsCloudflareToken) delete environment.CLOUDFLARE_API_TOKEN;
     const child = spawn(executable, args, {
       cwd: apiRoot,
       env: environment,
