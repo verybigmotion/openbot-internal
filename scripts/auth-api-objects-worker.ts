@@ -81,14 +81,16 @@ export function objectsWorkerConfig(built: Unstable_RawConfig, apiRoot: string):
     ...(built.version_metadata ? { version_metadata: built.version_metadata } : {}),
     durable_objects: { bindings: bindings.map(({ name, class_name }) => ({ name, class_name })) },
     migrations: [
-      {
-        tag: TRANSFER_TAG,
-        transferred_classes: TRANSFERRED_CLASSES.map((className) => ({
-          from: className,
-          from_script: mainWorkerName(built),
-          to: className,
-        })),
-      },
+      process.env.OPENBOT_OBJECTS_NEW_CLASSES === "true"
+        ? { tag: TRANSFER_TAG, new_sqlite_classes: [...TRANSFERRED_CLASSES] }
+        : {
+            tag: TRANSFER_TAG,
+            transferred_classes: TRANSFERRED_CLASSES.map((className) => ({
+              from: className,
+              from_script: mainWorkerName(built),
+              to: className,
+            })),
+          },
       { tag: "truth-counter-sink-v1", new_sqlite_classes: ["TruthCounterSink"] },
       { tag: "host-copy-sink-v1", new_sqlite_classes: ["HostCopySink"] },
     ],
