@@ -5,6 +5,7 @@ on:
     branches: [aws]
     paths-ignore:
       - docs/**
+      - scripts/aws/**
   workflow_dispatch:
 
 concurrency:

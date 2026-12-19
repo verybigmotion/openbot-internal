@@ -12,8 +12,10 @@ aws_() { aws --region "$region" "$@" | tr -d '\r'; }
 
 ssm_run() {
   local params id status
-  params=$(printf '%s' "$1" | base64 -w0 | python -c 'import json,sys;print(json.dumps({"commands":["echo "+sys.stdin.read()+" | base64 -d | bash"],"executionTimeout":["1800"]}))')
-  id=$(aws_ ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript --parameters "$params" \
+  params=$(mktemp)
+  printf '%s' "$1" | base64 -w0 | python -c 'import json,sys;print(json.dumps({"commands":["echo "+sys.stdin.read()+" | base64 -d | bash"],"executionTimeout":["1800"]}))' >"$params"
+  command -v cygpath >/dev/null && params=$(cygpath -m "$params")
+  id=$(aws_ ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript --parameters "file://$params" \
     --query Command.CommandId --output text)
   while :; do
     status=$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instance" --query Status --output text 2>/dev/null || echo Pending)
