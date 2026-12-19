@@ -2815,6 +2815,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
           channelPicture: true,
           channelBrowser: true,
           channelTaskRetry: true,
+          channelReplyMode: true,
           providerManyAccounts: true,
           providerManyAccountsV2: true,
         }),
