@@ -2571,6 +2571,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         },
         decodeSessionResponse,
       ).pipe(
+        Effect.map((session) => ({ ...session, user: this.#resolveUserAvatar(session.user) })),
         Effect.catch((error) =>
           error.cause instanceof AuthApiError && error.cause.status === 404 ? Effect.succeed(null) : Effect.fail(error),
         ),
