@@ -64,7 +64,11 @@ sudo docker exec -it openbot openbot status
 
 - Claude through kie.ai: Settings > Providers > Claude > Environment on the server:
   `ANTHROPIC_BASE_URL` = `https://api.kie.ai/anthropic`, `ANTHROPIC_AUTH_TOKEN` = the kie.ai key, and
-  `ANTHROPIC_API_KEY` empty.
+  `ANTHROPIC_API_KEY` empty. kie.ai served `claude-sonnet-4-5` and `claude-sonnet-4-6` on 2026-12-19.
+- Grok through kie.ai: add a custom provider with the OpenCode harness, base URL
+  `https://api.kie.ai/grok/v1`, the kie.ai key, and the model `grok-4-7`. kie.ai has only the OpenAI
+  Responses API for Grok, so this fork sends this base URL to the Responses API
+  (`usesResponsesApi` in `src/backend/opencode-config.ts`). Keep this change when you merge upstream.
 - Agents can read these variables. Each member who can run an agent can read the kie.ai key.
 
 ## Members

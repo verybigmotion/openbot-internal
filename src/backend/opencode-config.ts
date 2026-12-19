@@ -173,6 +173,7 @@ function usesResponsesApi(provider: CustomProviderConfig): boolean {
   const url = URL.parse(provider.baseUrl);
   if (!provider.apiKey || url?.protocol !== "https:") return false;
   if (url.hostname === "api.openai.com") return url.pathname === "/v1" || url.pathname === "/v1/";
+  if (url.hostname === "api.kie.ai") return url.pathname === "/grok/v1" || url.pathname === "/grok/v1/";
   return (
     (url.hostname.endsWith(".openai.azure.com") || url.hostname.endsWith(".services.ai.azure.com")) &&
     (url.pathname === "/openai/v1" || url.pathname === "/openai/v1/")
