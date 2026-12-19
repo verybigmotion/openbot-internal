@@ -1,6 +1,9 @@
 services:
   openbot:
     image: ${OPENBOT_IMAGE:?}
+    environment:
+      OPENBOT_AUTH_API_URL: https://openbot.appscale.team
+      OPENBOT_REMOTE_SIGNAL_URL: wss://signal.openbot.appscale.team/v1/signal
     container_name: openbot
     restart: unless-stopped
     security_opt:
