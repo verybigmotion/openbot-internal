@@ -338,11 +338,7 @@ export class ChannelService {
         channelId,
         Effect.gen({ self: this }, function* () {
           const message = yield* channelSync(() => this.store.message(channelId, messageId));
-          if (
-            message?.author.kind !== "member" ||
-            message.author.id !== authorId ||
-            message.message.text === text
-          )
+          if (message?.author.kind !== "member" || message.author.id !== authorId || message.message.text === text)
             return;
           const channel = yield* channelSync(() => this.store.get(channelId));
           yield* channelSync(() =>

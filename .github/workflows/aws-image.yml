@@ -49,6 +49,9 @@ jobs:
       - name: Check renderer types
         run: bun run typecheck:renderer
 
+      - name: Check Signal types
+        run: bun run --cwd remote/api typecheck
+
       - name: Check UI rules
         run: bun run check:ui
 

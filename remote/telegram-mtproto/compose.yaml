@@ -1,0 +1,27 @@
+services:
+  remote-api:
+    environment:
+      TELEGRAM_MTPROTO_URL: http://telegram-mtproto:8080
+
+  telegram-mtproto:
+    build:
+      context: telegram-mtproto
+    restart: unless-stopped
+    environment:
+      TELEGRAM_BOT_TOKENS: ${TELEGRAM_BOT_TOKENS:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+      SIGNAL_TELEGRAM_UPDATES_URL: https://${SIGNAL_DOMAIN:?}/v1/telegram/updates
+    extra_hosts:
+      - "${SIGNAL_DOMAIN:?}:host-gateway"
+    volumes:
+      - telegram-mtproto-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  telegram-mtproto-data:
