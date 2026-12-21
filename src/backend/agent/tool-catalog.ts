@@ -292,9 +292,15 @@ export function withChannelTools(namespaces: readonly DynamicToolNamespace[]): D
 
 export function claudeBridgedToolName(name: string, input: unknown): string {
   if (name !== "mcp__openbot__tool_call") return name;
-  const called = bridgedName(input);
+  const called = bridgedName(unwrappedEnvelope(input));
   const entry = called ? catalogEntry(BUILTIN_TOOL_CATALOG, called) : undefined;
   return entry ? `mcp__${entry.namespace}__${entry.tool}` : name;
+}
+
+function unwrappedEnvelope<Input>(input: Input): Input | DynamicRecord {
+  if (!isRecord(input) || bridgedName(input) !== null) return input;
+  const inner = callArguments(input.arguments);
+  return inner !== null && bridgedName(inner) !== null ? inner : input;
 }
 
 function bridgedName(input: unknown): string | null {
@@ -441,7 +447,7 @@ function withoutRepeatedEnvelope(envelope: DynamicRecord, sent: DynamicRecord | 
 }
 
 function parseCall(params: DynamicToolCallParams) {
-  const envelope = params.arguments;
+  const envelope = unwrappedEnvelope(params.arguments);
   if (!isRecord(envelope)) return callSchema.safeParse(envelope);
   const sent = callArguments(envelope.arguments);
   return callSchema.safeParse({ ...envelope, arguments: withoutRepeatedEnvelope(envelope, sent) });
@@ -457,7 +463,7 @@ function calledName(call: { name?: string | undefined; tool?: string | undefined
 }
 
 function callsDiscoveryTool(envelope: unknown): boolean {
-  const named = bridgedName(envelope);
+  const named = bridgedName(unwrappedEnvelope(envelope));
   return named !== null && /^openbot\.tool_(?:search|describe)$/.test(qualifiedToolName(named));
 }
 
@@ -468,7 +474,7 @@ export function deferredCallArgumentsError(
 ): string | null {
   if (callsDiscoveryTool(params.arguments)) return sourceText("error.agent.toolCallDiscoveryTool");
   const error = refusedCallError(params, provider);
-  const named = bridgedName(params.arguments);
+  const named = bridgedName(unwrappedEnvelope(params.arguments));
   if (error === null || (named !== null && catalogEntry(catalogFor(provider), named))) return error;
   const note = unknownToolNote();
   return note ? `${error} ${note}` : error;
