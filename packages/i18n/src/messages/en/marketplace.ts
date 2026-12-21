@@ -401,9 +401,9 @@ export const messages = defineMessages("marketplace", {
   "marketplace.plugin.cloudflare.prompt.dns": "List the DNS records of each zone in my Cloudflare account.",
   "marketplace.plugin.supabase.tagline": "Databases, logs and edge functions",
   "marketplace.plugin.supabase.description":
-    "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, manage edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get full access: they can run SQL that changes or deletes data, apply migrations, deploy edge functions, and create or pause projects.",
+    "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, list edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get read-only access: SQL runs as a read-only database user, and agents cannot change data, apply migrations, deploy edge functions, or create or pause projects.",
   "marketplace.plugin.supabase.app":
-    "Databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
+    "Read-only access to databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
   "marketplace.plugin.supabase.prompt.projects": "Which projects are in my Supabase organization?",
   "marketplace.plugin.supabase.prompt.tables": "List the tables and columns of my Supabase database.",
   "marketplace.plugin.supabase.prompt.errors": "Which errors did my Supabase project log in the last hour?",

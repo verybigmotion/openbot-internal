@@ -417,9 +417,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "Zeig mir die DNS-Einträge aller Zonen in meinem Cloudflare-Konto.",
   "marketplace.plugin.supabase.tagline": "Datenbanken, Logs und Edge Functions",
   "marketplace.plugin.supabase.description":
-    "Mit Supabase listen Agenten Projekte auf, führen SQL aus, lesen Tabellenschemas und Logs, prüfen die Sicherheits- und Leistungshinweise der Advisors, verwalten Edge Functions und Branches und durchsuchen die Supabase-Dokumentation. Jeder Nutzer meldet sich im Browser bei seinem eigenen Supabase-Konto an und wählt eine Organisation. Agenten erhalten vollen Zugriff: Sie können SQL ausführen, das Daten ändert oder löscht, Migrationen anwenden, Edge Functions bereitstellen und Projekte erstellen oder pausieren.",
+    "Mit Supabase listen Agenten Projekte auf, führen SQL aus, lesen Tabellenschemas und Logs, prüfen die Sicherheits- und Leistungshinweise der Advisors, listen Edge Functions und Branches auf und durchsuchen die Supabase-Dokumentation. Jeder Nutzer meldet sich im Browser bei seinem eigenen Supabase-Konto an und wählt eine Organisation. Agenten erhalten nur Lesezugriff: SQL läuft als Datenbanknutzer mit reinen Leserechten, und Agenten können keine Daten ändern, keine Migrationen anwenden, keine Edge Functions bereitstellen und keine Projekte erstellen oder pausieren.",
   "marketplace.plugin.supabase.app":
-    "Datenbanken, Logs und Edge Functions über den MCP-Server von Supabase mit Anmeldung im Browser.",
+    "Nur Lesezugriff auf Datenbanken, Logs und Edge Functions über den MCP-Server von Supabase mit Anmeldung im Browser.",
   "marketplace.plugin.supabase.prompt.projects": "Welche Projekte gibt es in meiner Supabase-Organisation?",
   "marketplace.plugin.supabase.prompt.tables": "Liste die Tabellen und Spalten meiner Supabase-Datenbank auf.",
   "marketplace.plugin.supabase.prompt.errors":

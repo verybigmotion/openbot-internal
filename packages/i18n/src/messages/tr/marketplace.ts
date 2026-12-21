@@ -405,9 +405,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "Cloudflare hesabımdaki tüm bölgelerin DNS kayıtlarını sırala.",
   "marketplace.plugin.supabase.tagline": "Veritabanları, günlükler ve edge function'lar",
   "marketplace.plugin.supabase.description":
-    "Supabase, ajanların projeleri listelemesini, SQL çalıştırmasını, tablo şemalarını ve günlükleri okumasını, advisors güvenlik ve performans önerilerini incelemesini, edge function'ları ve dalları yönetmesini ve Supabase belgelerinde arama yapmasını sağlar. Her kullanıcı tarayıcıdan kendi Supabase hesabına giriş yapar ve bir kuruluş seçer. Ajanlar tam erişim alır: verileri değiştiren veya silen SQL çalıştırabilir, migration uygulayabilir, edge function dağıtabilir ve proje oluşturup duraklatabilir.",
+    "Supabase, ajanların projeleri listelemesini, SQL çalıştırmasını, tablo şemalarını ve günlükleri okumasını, advisors güvenlik ve performans önerilerini incelemesini, edge functions ve dalları listelemesini ve Supabase belgelerinde arama yapmasını sağlar. Her kullanıcı tarayıcıdan kendi Supabase hesabına giriş yapar ve bir kuruluş seçer. Ajanlar yalnızca okuma erişimi alır: SQL salt okunur bir veritabanı kullanıcısıyla çalışır ve ajanlar verileri değiştiremez, geçiş uygulayamaz, edge functions dağıtamaz, proje oluşturamaz veya duraklatamaz.",
   "marketplace.plugin.supabase.app":
-    "Veritabanları, günlükler ve edge function'lar; tarayıcıda giriş yapılan Supabase MCP sunucusu üzerinden.",
+    "Supabase'in MCP sunucusu üzerinden, tarayıcıda girişle veritabanlarına, günlüklere ve edge functions'a salt okunur erişim.",
   "marketplace.plugin.supabase.prompt.projects": "Supabase kuruluşumda hangi projeler var?",
   "marketplace.plugin.supabase.prompt.tables": "Supabase veritabanımın tablolarını ve sütunlarını listele.",
   "marketplace.plugin.supabase.prompt.errors": "Supabase projem son bir saatte hangi hataları kaydetti?",

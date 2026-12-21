@@ -403,9 +403,9 @@ export const messages = {
     "自分の Cloudflare アカウントにある各ゾーンの DNS レコードを一覧表示してください。",
   "marketplace.plugin.supabase.tagline": "データベース、ログ、Edge Functions",
   "marketplace.plugin.supabase.description":
-    "Supabase を使うと、エージェントはプロジェクトを一覧表示し、SQL を実行し、テーブルのスキーマとログを読み、advisors のセキュリティとパフォーマンスの指摘を確認し、Edge Functions とブランチを管理し、Supabase のドキュメントを検索できます。各ユーザーはブラウザーで自分の Supabase アカウントにサインインし、組織を選びます。エージェントにはフルアクセスが与えられます。データを変更または削除する SQL の実行、マイグレーションの適用、Edge Functions のデプロイ、プロジェクトの作成と一時停止ができます。",
+    "Supabase を使うと、エージェントはプロジェクトの一覧表示、SQL の実行、テーブルスキーマとログの読み取り、advisors のセキュリティとパフォーマンスの確認、edge functions とブランチの一覧表示、Supabase ドキュメントの検索ができます。各ユーザーはブラウザで自分の Supabase アカウントにサインインし、組織を選びます。エージェントのアクセスは読み取り専用です。SQL は読み取り専用のデータベースユーザーで実行され、エージェントはデータの変更、マイグレーションの適用、edge functions のデプロイ、プロジェクトの作成や一時停止ができません。",
   "marketplace.plugin.supabase.app":
-    "データベース、ログ、Edge Functions を、ブラウザーでサインインする Supabase の MCP サーバーで提供します。",
+    "Supabase の MCP サーバー経由で、ブラウザでサインインして、データベース、ログ、edge functions に読み取り専用でアクセスします。",
   "marketplace.plugin.supabase.prompt.projects": "自分の Supabase 組織にはどのプロジェクトがありますか？",
   "marketplace.plugin.supabase.prompt.tables": "自分の Supabase データベースのテーブルと列を一覧表示してください。",
   "marketplace.plugin.supabase.prompt.errors": "自分の Supabase プロジェクトが過去 1 時間に記録したエラーは何ですか？",

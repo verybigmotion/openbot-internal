@@ -525,3 +525,11 @@ The agent works only on the apps of the signed-in Outer account, with the same r
 account. It can also delete apps, restore a database from a backup, set app secrets and custom
 domains, and add collaborators by email. Outer marks logs, database rows and diffs that can hold
 visitor text as untrusted.
+
+## Supabase
+
+Supabase connects only in read-only mode. The listing address has
+`read_only=true`, and `readOnlyMcpConfig` (`packages/contracts/src/ipc-mcp-servers.ts`)
+adds it to every `http` server on `mcp.supabase.com`, and adds `--read-only` to every
+`stdio` server that starts `mcp-server-supabase`. The host applies it when it saves a
+server and when it reads one, so rows that version 1.0.0 saved become read-only too.

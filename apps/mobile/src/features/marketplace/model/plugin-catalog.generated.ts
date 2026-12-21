@@ -1134,10 +1134,10 @@ export const MOBILE_PLUGINS: readonly MobilePlugin[] = [
     name: "Supabase",
     tagline: "Databases, logs and edge functions",
     description:
-      "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, manage edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get full access: they can run SQL that changes or deletes data, apply migrations, deploy edge functions, and create or pause projects.",
+      "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, list edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get read-only access: SQL runs as a read-only database user, and agents cannot change data, apply migrations, deploy edge functions, or create or pause projects.",
     category: "coding",
     creatorName: "Supabase",
-    version: "1.0.0",
+    version: "1.1.0",
     prompts: [
       { id: "prompt-projects", text: "Which projects are in my Supabase organization?" },
       { id: "prompt-tables", text: "List the tables and columns of my Supabase database." },
@@ -1151,11 +1151,12 @@ export const MOBILE_PLUGINS: readonly MobilePlugin[] = [
       {
         id: "app-supabase-mcp",
         name: "Supabase",
-        description: "Databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
+        description:
+          "Read-only access to databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
         server: {
           name: "supabase",
           transport: "http",
-          url: "https://mcp.supabase.com/mcp",
+          url: "https://mcp.supabase.com/mcp?read_only=true",
           auth: [{ id: "supabase-oauth", kind: "link", label: "Sign in" }],
         },
       },

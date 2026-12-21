@@ -374,9 +374,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "내 Cloudflare 계정에 있는 모든 영역의 DNS 레코드를 나열해 줘.",
   "marketplace.plugin.supabase.tagline": "데이터베이스, 로그, Edge Functions",
   "marketplace.plugin.supabase.description":
-    "Supabase를 사용하면 에이전트가 프로젝트를 나열하고, SQL을 실행하고, 테이블 스키마와 로그를 읽고, advisors의 보안 및 성능 권고를 확인하고, Edge Functions와 브랜치를 관리하고, Supabase 문서를 검색할 수 있어요. 사용자는 각자 브라우저에서 자신의 Supabase 계정으로 로그인하고 조직을 선택해요. 에이전트는 전체 권한을 받아요. 데이터를 변경하거나 삭제하는 SQL을 실행하고, 마이그레이션을 적용하고, Edge Functions를 배포하고, 프로젝트를 만들거나 일시 중지할 수 있어요.",
+    "Supabase를 사용하면 에이전트가 프로젝트 목록을 보고, SQL을 실행하고, 테이블 스키마와 로그를 읽고, advisors의 보안 및 성능 권장 사항을 확인하고, edge functions와 브랜치 목록을 보고, Supabase 문서를 검색할 수 있습니다. 각 사용자는 브라우저에서 자신의 Supabase 계정에 로그인하고 조직을 선택합니다. 에이전트는 읽기 전용 권한을 받습니다. SQL은 읽기 전용 데이터베이스 사용자로 실행되며, 에이전트는 데이터를 변경하거나, 마이그레이션을 적용하거나, edge functions를 배포하거나, 프로젝트를 만들거나 일시 중지할 수 없습니다.",
   "marketplace.plugin.supabase.app":
-    "데이터베이스, 로그, Edge Functions를 브라우저 로그인 방식의 Supabase MCP 서버로 제공해요.",
+    "브라우저 로그인을 사용하는 Supabase MCP 서버를 통해 데이터베이스, 로그, edge functions에 읽기 전용으로 접근합니다.",
   "marketplace.plugin.supabase.prompt.projects": "내 Supabase 조직에 있는 프로젝트가 뭐야?",
   "marketplace.plugin.supabase.prompt.tables": "내 Supabase 데이터베이스의 테이블과 열을 나열해 줘.",
   "marketplace.plugin.supabase.prompt.errors": "지난 한 시간 동안 내 Supabase 프로젝트가 기록한 오류가 뭐야?",

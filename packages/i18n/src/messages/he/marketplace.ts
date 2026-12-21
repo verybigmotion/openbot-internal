@@ -394,8 +394,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "פרט את רשומות ה-DNS של כל אזור בחשבון Cloudflare שלי.",
   "marketplace.plugin.supabase.tagline": "מסדי נתונים, יומנים ופונקציות קצה",
   "marketplace.plugin.supabase.description":
-    "Supabase מאפשר לסוכנים להציג פרויקטים, להריץ SQL, לקרוא סכימות טבלאות ויומנים, לבדוק יועצי אבטחה וביצועים, לנהל פונקציות קצה וענפים ולחפש בתיעוד של Supabase. כל משתמש מתחבר לחשבון Supabase שלו דרך הדפדפן ובוחר ארגון. הסוכנים מקבלים גישה מלאה: הם יכולים להריץ SQL ששונה או מוחק נתונים, להחיל מיגרציות, לפרוס פונקציות קצה וליצור או להשהות פרויקטים.",
-  "marketplace.plugin.supabase.app": "מסדי נתונים, יומנים ופונקציות קצה, דרך שרת MCP של Supabase עם התחברות בדפדפן.",
+    "Supabase מאפשר לסוכנים להציג פרויקטים, להריץ SQL, לקרוא סכמות של טבלאות ויומנים, לבדוק את המלצות האבטחה והביצועים של advisors, להציג edge functions וענפים ולחפש בתיעוד של Supabase. כל משתמש מתחבר בדפדפן לחשבון Supabase שלו ובוחר ארגון. לסוכנים יש גישת קריאה בלבד: SQL רץ כמשתמש מסד נתונים עם הרשאת קריאה בלבד, והסוכנים לא יכולים לשנות נתונים, להחיל מיגרציות, לפרוס edge functions או ליצור או להשהות פרויקטים.",
+  "marketplace.plugin.supabase.app":
+    "גישת קריאה בלבד למסדי נתונים, ליומנים ול-edge functions דרך שרת ה-MCP של Supabase עם התחברות בדפדפן.",
   "marketplace.plugin.supabase.prompt.projects": "אילו פרויקטים יש בארגון Supabase שלי?",
   "marketplace.plugin.supabase.prompt.tables": "פרט את הטבלאות והעמודות במסד הנתונים שלי ב-Supabase.",
   "marketplace.plugin.supabase.prompt.errors": "אילו שגיאות רשם פרויקט Supabase שלי בשעה האחרונה?",

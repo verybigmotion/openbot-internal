@@ -393,9 +393,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "Toon de DNS-records van elke zone in mijn Cloudflare-account.",
   "marketplace.plugin.supabase.tagline": "Databases, logs en edge functions",
   "marketplace.plugin.supabase.description":
-    "Met Supabase kunnen agents projecten tonen, SQL uitvoeren, tabelschema’s en logs lezen, de beveiligings- en prestatieadviezen bekijken, edge functions en branches beheren en de Supabase-documentatie doorzoeken. Elke gebruiker logt via de browser in met een eigen Supabase-account en kiest een organisatie. Agents krijgen volledige toegang: ze kunnen SQL uitvoeren die data wijzigt of verwijdert, migraties toepassen, edge functions deployen en projecten maken of pauzeren.",
+    "Met Supabase kunnen agents projecten tonen, SQL uitvoeren, tabelschema’s en logs lezen, de beveiligings- en prestatieadviezen van de advisors bekijken, edge functions en branches tonen en de Supabase-documentatie doorzoeken. Elke gebruiker meldt zich in de browser aan bij een eigen Supabase-account en kiest een organisatie. Agents krijgen alleen leestoegang: SQL draait als een databasegebruiker met alleen leesrechten, en agents kunnen geen gegevens wijzigen, geen migraties toepassen, geen edge functions uitrollen en geen projecten maken of pauzeren.",
   "marketplace.plugin.supabase.app":
-    "Databases, logs en edge functions, via de MCP-server van Supabase met inloggen in de browser.",
+    "Alleen leestoegang tot databases, logs en edge functions, via de MCP-server van Supabase met aanmelding in de browser.",
   "marketplace.plugin.supabase.prompt.projects": "Welke projecten staan er in mijn Supabase-organisatie?",
   "marketplace.plugin.supabase.prompt.tables": "Toon de tabellen en kolommen van mijn Supabase-database.",
   "marketplace.plugin.supabase.prompt.errors": "Welke fouten heeft mijn Supabase-project het afgelopen uur gelogd?",

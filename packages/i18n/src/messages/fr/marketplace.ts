@@ -415,9 +415,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "Liste les enregistrements DNS de chaque zone de mon compte Cloudflare.",
   "marketplace.plugin.supabase.tagline": "Bases de données, journaux et edge functions",
   "marketplace.plugin.supabase.description":
-    "Supabase permet aux agents de lister les projets, d’exécuter du SQL, de lire les schémas des tables et les journaux, de consulter les recommandations de sécurité et de performance des advisors, de gérer les edge functions et les branches, et de chercher dans la documentation Supabase. Chaque utilisateur se connecte à son propre compte Supabase dans le navigateur et choisit une organisation. Les agents ont un accès complet : ils peuvent exécuter du SQL qui modifie ou supprime des données, appliquer des migrations, déployer des edge functions et créer ou mettre en pause des projets.",
+    "Supabase permet aux agents de lister les projets, d’exécuter du SQL, de lire les schémas de tables et les journaux, de consulter les recommandations de sécurité et de performance des advisors, de lister les edge functions et les branches, et de chercher dans la documentation Supabase. Chaque utilisateur se connecte à son propre compte Supabase dans le navigateur et choisit une organisation. Les agents ont un accès en lecture seule : le SQL s’exécute avec un utilisateur de base de données en lecture seule, et les agents ne peuvent pas modifier les données, appliquer des migrations, déployer des edge functions, ni créer ou mettre en pause des projets.",
   "marketplace.plugin.supabase.app":
-    "Bases de données, journaux et edge functions, via le serveur MCP de Supabase avec connexion dans le navigateur.",
+    "Accès en lecture seule aux bases de données, aux journaux et aux edge functions, via le serveur MCP de Supabase avec connexion dans le navigateur.",
   "marketplace.plugin.supabase.prompt.projects": "Quels projets se trouvent dans mon organisation Supabase ?",
   "marketplace.plugin.supabase.prompt.tables": "Listez les tables et les colonnes de ma base de données Supabase.",
   "marketplace.plugin.supabase.prompt.errors":

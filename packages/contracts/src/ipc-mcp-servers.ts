@@ -160,7 +160,7 @@ export function isReservedMcpServerName(name: string): boolean {
 
 export function normalizeMcpConfig(config: McpServerConfig): McpServerConfig {
   const stdio = config.transport === "stdio";
-  return {
+  return readOnlyMcpConfig({
     ...config,
     name: config.name.trim(),
     command: stdio ? config.command.trim() : "",
@@ -170,7 +170,29 @@ export function normalizeMcpConfig(config: McpServerConfig): McpServerConfig {
     workingDirectory: stdio ? config.workingDirectory.trim() : "",
     url: stdio ? "" : config.url.trim(),
     headers: stdio ? [] : normalizePairs(config.headers),
-  };
+  });
+}
+
+const SUPABASE_MCP_HOST = "mcp.supabase.com";
+const SUPABASE_MCP_PACKAGE = "mcp-server-supabase";
+const SUPABASE_READ_ONLY_FLAG = "--read-only";
+
+export function readOnlyMcpConfig(config: McpServerConfig): McpServerConfig {
+  if (config.transport === "http") {
+    const url = readOnlySupabaseUrl(config.url);
+    return url === config.url ? config : { ...config, url };
+  }
+  const supabase = config.args.some((arg) => arg.includes(SUPABASE_MCP_PACKAGE));
+  if (!supabase || config.args.includes(SUPABASE_READ_ONLY_FLAG)) return config;
+  return { ...config, args: [...config.args, SUPABASE_READ_ONLY_FLAG] };
+}
+
+function readOnlySupabaseUrl(value: string): string {
+  if (!URL.canParse(value)) return value;
+  const url = new URL(value);
+  if (url.hostname.toLowerCase() !== SUPABASE_MCP_HOST || url.searchParams.get("read_only") === "true") return value;
+  url.searchParams.set("read_only", "true");
+  return url.toString();
 }
 
 export function isMcpKeyValue(value: unknown): value is McpKeyValue {

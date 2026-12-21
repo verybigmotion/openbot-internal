@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "723cfb8f3f05014b612a2f4f2f132277c17c9b4043a115a06ebadc9daf93e95a",
+  catalogSha256: "a15f0124acfc3d19fb586d90e23f4f4f630b5b57048ab082e216c9e6198b49da",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
@@ -202,9 +202,9 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
     },
     {
       slug: "supabase",
-      version: "1.0.0",
+      version: "1.1.0",
       featured: false,
-      detailSha256: "ff403bfa7b3d486420e72b30d2f85b42092570a2ec7a61240ed1f73f316cc2f8",
+      detailSha256: "695cd6814ca860cd367d4a447d8d4c098c44c01b2a6a95a0445b49fe50192218",
     },
     {
       slug: "outer",
@@ -2782,11 +2782,11 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     name: "Supabase",
     tagline: "Databases, logs and edge functions",
     description:
-      "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, manage edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get full access: they can run SQL that changes or deletes data, apply migrations, deploy edge functions, and create or pause projects.",
+      "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, list edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get read-only access: SQL runs as a read-only database user, and agents cannot change data, apply migrations, deploy edge functions, or create or pause projects.",
     category: "coding",
     creatorName: "Supabase",
     iconUrl: "https://supabase.com/favicon/favicon.ico",
-    version: "1.0.0",
+    version: "1.1.0",
     prompts: [
       { id: "prompt-projects", text: "Which projects are in my Supabase organization?" },
       { id: "prompt-tables", text: "List the tables and columns of my Supabase database." },
@@ -2796,12 +2796,13 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
       {
         id: "app-supabase-mcp",
         name: "Supabase",
-        description: "Databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
+        description:
+          "Read-only access to databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
         iconUrl: "https://supabase.com/favicon/favicon.ico",
         server: {
           name: "supabase",
           transport: "http",
-          url: "https://mcp.supabase.com/mcp",
+          url: "https://mcp.supabase.com/mcp?read_only=true",
           auth: [{ id: "supabase-oauth", kind: "link", label: "Sign in" }],
         },
       },

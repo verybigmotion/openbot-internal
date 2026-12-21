@@ -405,9 +405,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "Liste os registros DNS de cada zona na minha conta da Cloudflare.",
   "marketplace.plugin.supabase.tagline": "Bancos de dados, logs e edge functions",
   "marketplace.plugin.supabase.description":
-    "O Supabase permite que os agentes listem projetos, executem SQL, leiam esquemas de tabelas e logs, verifiquem as recomendações de segurança e desempenho dos advisors, gerenciem edge functions e branches e pesquisem a documentação do Supabase. Cada usuário entra na própria conta do Supabase pelo navegador e escolhe uma organização. Os agentes têm acesso total: podem executar SQL que altera ou exclui dados, aplicar migrações, implantar edge functions e criar ou pausar projetos.",
+    "O Supabase permite que os agentes listem projetos, executem SQL, leiam esquemas de tabelas e logs, verifiquem as recomendações de segurança e desempenho dos advisors, listem edge functions e branches e pesquisem na documentação do Supabase. Cada usuário entra na própria conta do Supabase pelo navegador e escolhe uma organização. Os agentes têm acesso somente leitura: o SQL é executado com um usuário de banco de dados somente leitura, e os agentes não podem alterar dados, aplicar migrações, implantar edge functions nem criar ou pausar projetos.",
   "marketplace.plugin.supabase.app":
-    "Bancos de dados, logs e edge functions, pelo servidor MCP do Supabase com login no navegador.",
+    "Acesso somente leitura a bancos de dados, logs e edge functions, pelo servidor MCP do Supabase com login no navegador.",
   "marketplace.plugin.supabase.prompt.projects": "Quais projetos estão na minha organização do Supabase?",
   "marketplace.plugin.supabase.prompt.tables": "Liste as tabelas e colunas do meu banco de dados do Supabase.",
   "marketplace.plugin.supabase.prompt.errors": "Quais erros meu projeto do Supabase registrou na última hora?",

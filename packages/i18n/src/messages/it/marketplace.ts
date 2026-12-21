@@ -420,9 +420,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "Elenca i record DNS di ogni zona nel mio account Cloudflare.",
   "marketplace.plugin.supabase.tagline": "Database, log ed edge function",
   "marketplace.plugin.supabase.description":
-    "Supabase consente agli agenti di elencare i progetti, eseguire SQL, leggere gli schemi delle tabelle e i log, controllare i suggerimenti di sicurezza e prestazioni degli advisor, gestire edge function e branch e cercare nella documentazione di Supabase. Ogni utente accede al proprio account Supabase dal browser e sceglie un'organizzazione. Gli agenti hanno accesso completo: possono eseguire SQL che modifica o elimina dati, applicare migrazioni, distribuire edge function e creare o mettere in pausa progetti.",
+    "Supabase consente agli agenti di elencare i progetti, eseguire SQL, leggere schemi delle tabelle e log, controllare i suggerimenti di sicurezza e prestazioni degli advisors, elencare edge functions e branch e cercare nella documentazione di Supabase. Ogni utente accede al proprio account Supabase dal browser e sceglie un’organizzazione. Gli agenti hanno accesso in sola lettura: l’SQL viene eseguito con un utente del database in sola lettura, e gli agenti non possono modificare i dati, applicare migrazioni, distribuire edge functions né creare o sospendere progetti.",
   "marketplace.plugin.supabase.app":
-    "Database, log ed edge function, tramite il server MCP di Supabase con accesso dal browser.",
+    "Accesso in sola lettura a database, log ed edge functions, tramite il server MCP di Supabase con accesso dal browser.",
   "marketplace.plugin.supabase.prompt.projects": "Quali progetti ci sono nella mia organizzazione Supabase?",
   "marketplace.plugin.supabase.prompt.tables": "Elenca le tabelle e le colonne del mio database Supabase.",
   "marketplace.plugin.supabase.prompt.errors": "Quali errori ha registrato il mio progetto Supabase nell'ultima ora?",

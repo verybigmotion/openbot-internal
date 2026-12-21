@@ -370,9 +370,9 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "แสดงรายการระเบียน DNS ของแต่ละโซนในบัญชี Cloudflare ของฉัน",
   "marketplace.plugin.supabase.tagline": "ฐานข้อมูล log และ edge function",
   "marketplace.plugin.supabase.description":
-    "Supabase ช่วยให้เอเจนต์ดูโปรเจกต์ เรียกใช้ SQL อ่านสคีมาตารางและ log ตรวจสอบคำแนะนำด้านความปลอดภัยและประสิทธิภาพ จัดการ edge function และ branch และค้นหาในเอกสารของ Supabase ผู้ใช้แต่ละคนลงชื่อเข้าใช้บัญชี Supabase ของตัวเองผ่านเบราว์เซอร์และเลือกองค์กร เอเจนต์ได้รับสิทธิ์เต็มรูปแบบ: เรียกใช้ SQL ที่เปลี่ยนหรือลบข้อมูล ใช้ migration deploy edge function และสร้างหรือหยุดโปรเจกต์ชั่วคราวได้",
+    "Supabase ช่วยให้เอเจนต์ดูรายการโปรเจกต์ รัน SQL อ่านสคีมาตารางและล็อก ตรวจคำแนะนำด้านความปลอดภัยและประสิทธิภาพจาก advisors ดูรายการ edge functions และ branch และค้นหาในเอกสารของ Supabase ผู้ใช้แต่ละคนลงชื่อเข้าใช้บัญชี Supabase ของตนเองผ่านเบราว์เซอร์และเลือกองค์กร เอเจนต์ได้สิทธิ์อ่านอย่างเดียว: SQL ทำงานในฐานะผู้ใช้ฐานข้อมูลแบบอ่านอย่างเดียว และเอเจนต์เปลี่ยนข้อมูล ใช้ migration ปรับใช้ edge functions หรือสร้างหรือหยุดโปรเจกต์ชั่วคราวไม่ได้",
   "marketplace.plugin.supabase.app":
-    "ฐานข้อมูล log และ edge function ผ่านเซิร์ฟเวอร์ MCP ของ Supabase พร้อมการลงชื่อเข้าใช้ทางเบราว์เซอร์",
+    "เข้าถึงฐานข้อมูล ล็อก และ edge functions แบบอ่านอย่างเดียว ผ่านเซิร์ฟเวอร์ MCP ของ Supabase พร้อมการลงชื่อเข้าใช้ในเบราว์เซอร์",
   "marketplace.plugin.supabase.prompt.projects": "องค์กร Supabase ของฉันมีโปรเจกต์อะไรบ้าง",
   "marketplace.plugin.supabase.prompt.tables": "แสดงรายการตารางและคอลัมน์ของฐานข้อมูล Supabase ของฉัน",
   "marketplace.plugin.supabase.prompt.errors": "โปรเจกต์ Supabase ของฉันบันทึกข้อผิดพลาดอะไรในชั่วโมงที่ผ่านมา",

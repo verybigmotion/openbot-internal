@@ -9,6 +9,7 @@ import {
   type McpServerConfig,
   mcpConfigErrors,
   normalizeMcpConfig,
+  readOnlyMcpConfig,
 } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
@@ -295,6 +296,7 @@ function readServer(row: DynamicRecord, report: ReportRow): StoredServer | null 
     config = { ...config, enabled: false };
     report(row, "An MCP server row has columns that cannot be read, so it is turned off.", unreadable.join(", "));
   }
+  config = readOnlyMcpConfig(config);
   registerMcpSecretValues(config);
   return { config, unreadable };
 }
