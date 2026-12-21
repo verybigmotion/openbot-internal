@@ -75,9 +75,13 @@ function marketplacePluginDetail(plugin: CatalogPlugin): MarketplacePluginDetail
   };
 }
 
+function pluginIconOrigin(): string {
+  return window.location.protocol === "https:" ? window.location.origin : OPENBOT_PLUGIN_ORIGIN;
+}
+
 function accountServiceIconUrl(slug: string, iconUrl: string | null, appId?: string): string | null {
   if (!iconUrl) return null;
-  const url = new URL(`${OPENBOT_PLUGIN_PATH_PREFIX}icon/${encodeURIComponent(slug)}`, OPENBOT_PLUGIN_ORIGIN);
+  const url = new URL(`${OPENBOT_PLUGIN_PATH_PREFIX}icon/${encodeURIComponent(slug)}`, pluginIconOrigin());
   if (appId) url.searchParams.set("app", appId);
   return url.toString();
 }

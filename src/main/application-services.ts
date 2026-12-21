@@ -4266,7 +4266,10 @@ export async function createApplicationServices({
     returnOrigin: (client) => {
       const apiOrigin = new URL(centralAuthApiUrl()).origin;
       const phoneOrigin = readMobileConnectApiUrl(process.env.OPENBOT_MOBILE_AUTH_API_URL, apiOrigin);
-      return client === "app" && phoneOrigin !== apiOrigin ? phoneOrigin : agentTemplateShareOrigin(apiOrigin);
+      const siteOrigin = new URL(apiOrigin).hostname.endsWith(".openbot.run")
+        ? agentTemplateShareOrigin(apiOrigin)
+        : apiOrigin;
+      return client === "app" && phoneOrigin !== apiOrigin ? phoneOrigin : siteOrigin;
     },
   });
   teardown.push(TEARDOWN_ORDER.mcpHostSignIns, "MCP sign-ins of joined servers", () =>
