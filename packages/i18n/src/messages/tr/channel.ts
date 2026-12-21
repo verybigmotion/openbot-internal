@@ -82,7 +82,7 @@ export const messages = {
     "Bir Telegram grubundaki bir konudaki mesajın bağlantısını yapıştırın, örneğin https://t.me/c/1234567890/12/34. Önce grubu Mağaza > Uygulama listesi bölümünde bağlayın. Konudaki mesajlar bu kanala gelir, ajanların yanıtları konuya gider.",
   "channel.telegram.connect": "Bağla",
   "channel.telegram.connected": "{chat} içindeki {topic} konusuna bağlı.",
-  "channel.telegram.imported": "Konunun son mesajları yüklendi.",
+  "channel.telegram.imported": "Konunun son mesajları yükleniyor. Birkaç dakika içinde kanalda görünür.",
   "channel.telegram.import": "100 mesajı yükle",
   "channel.telegram.disconnect": "Bağlantıyı kes",
   "channel.telegram.agentPosts": "Ajan yanıtlarını Telegram'a gönder",

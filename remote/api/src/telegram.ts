@@ -85,6 +85,7 @@ const topicsAnswerSchema = z.union([
     topics: z
       .array(z.strictObject({ topicId: z.int().positive(), title: z.string().max(TELEGRAM_TOPIC_TITLE_LIMIT) }))
       .max(TELEGRAM_TOPICS_LIMIT),
+    topicsBefore: z.int().positive().optional(),
   }),
   z.object({ ok: z.literal(false), error_code: z.int(), description: z.string() }),
 ]);
@@ -185,7 +186,10 @@ export class TelegramBotApi {
         const answer = topicsAnswerSchema.safeParse(body.value);
         if (!answer.success) return UNEXPECTED;
         if (!answer.data.ok) return telegramFailure(answer.data.error_code, answer.data.description);
-        const result: TelegramCallResult = { topics: answer.data.topics };
+        const result: TelegramCallResult = {
+          topics: answer.data.topics,
+          ...(answer.data.topicsBefore === undefined ? {} : { topicsBefore: answer.data.topicsBefore }),
+        };
         return { ok: true as const, result };
       }),
   );

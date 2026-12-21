@@ -81,7 +81,8 @@ export const messages = {
     "Füge einen Link zu einer Nachricht in einem Thema einer Telegram-Gruppe ein, zum Beispiel https://t.me/c/1234567890/12/34. Verbinde die Gruppe zuerst unter Marketplace > Apps. Nachrichten aus dem Thema kommen in diesen Kanal, Antworten der Agenten gehen in das Thema.",
   "channel.telegram.connect": "Verbinden",
   "channel.telegram.connected": "Verbunden mit Thema {topic} in {chat}.",
-  "channel.telegram.imported": "Die letzten Nachrichten des Themas sind geladen.",
+  "channel.telegram.imported":
+    "Die letzten Nachrichten des Themas werden geladen. Sie erscheinen in einigen Minuten im Kanal.",
   "channel.telegram.import": "100 Nachrichten laden",
   "channel.telegram.disconnect": "Trennen",
   "channel.telegram.agentPosts": "Antworten der Agenten an Telegram senden",

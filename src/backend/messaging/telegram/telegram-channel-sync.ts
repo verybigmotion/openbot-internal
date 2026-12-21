@@ -13,6 +13,7 @@ import {
   TELEGRAM_HISTORY_PAGE_LIMIT,
   TELEGRAM_TEXT_LIMIT,
   TELEGRAM_TOPICS_LIMIT,
+  type TelegramCallMethod,
   type TelegramCallParams,
   type TelegramCallResult,
   type TelegramHistoryMessage,
@@ -33,6 +34,9 @@ const RECENT_MESSAGES = 60;
 const INBOUND_ENTRIES = 5_000;
 const OUTBOUND_ENTRIES = 1_000;
 const RATE_LIMIT_RETRIES = 3;
+const MTPROTO_RETRIES = 12;
+const HISTORY_PAGES = 40;
+const TOPIC_PAGES = 20;
 const RATE_LIMIT_WAIT_LIMIT_S = 60;
 const GENERAL_TOPIC_ID = 1;
 const GENERAL_TOPIC_NAME = "General";
@@ -215,22 +219,26 @@ export class TelegramChannelSync {
     if (!sync || !chat || !telegram?.available())
       return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramChatNotConnected")));
     const found: TelegramHistoryMessage[] = [];
+    const latest = this.#latestKnown(sync.chatId);
     let before: number | undefined;
-    while (found.length < HISTORY_IMPORT_LIMIT) {
-      const page = yield* telegram
-        .call(chat.botId, "getTopicHistory", {
+    for (let pages = 0; pages < HISTORY_PAGES && found.length < HISTORY_IMPORT_LIMIT; pages += 1) {
+      const page = yield* call(
+        telegram,
+        chat.botId,
+        "getTopicHistory",
+        {
           chat_id: Number(sync.chatId),
           message_thread_id: sync.topicId,
           ...(before === undefined ? {} : { before_message_id: before }),
+          ...(latest === null ? {} : { latest_message_id: latest }),
           limit: Math.min(TELEGRAM_HISTORY_PAGE_LIMIT, HISTORY_IMPORT_LIMIT - found.length),
-        })
-        .pipe(
-          Effect.mapError(() =>
-            channelFailure(new Error(sourceText("error.backend.channelTelegramHistoryUnavailable"))),
-          ),
-        );
+        },
+        MTPROTO_RETRIES,
+      ).pipe(
+        Effect.mapError(() => channelFailure(new Error(sourceText("error.backend.channelTelegramHistoryUnavailable")))),
+      );
       found.push(...(page.history ?? []));
-      if (page.historyBefore === undefined || page.historyBefore === before) break;
+      if (page.historyBefore === undefined) break;
       before = page.historyBefore;
     }
     const ordered = found
@@ -261,6 +269,10 @@ export class TelegramChannelSync {
   folderChanged(channelId: string): void {
     const chatId = this.#options.channels.get(channelId)?.telegramSync?.chatId;
     if (chatId) this.#background(this.#discover(chatId), "The Telegram topics could not be loaded.");
+  }
+
+  importInBackground(channelId: string): void {
+    this.#background(this.importHistory(channelId), "A Telegram topic history could not be loaded.");
   }
 
   importFolderHistory(channelId: string): void {
@@ -321,10 +333,42 @@ export class TelegramChannelSync {
       yield* folders
         .createSection(template.id, template.telegramSync?.chatTitle || chat.title)
         .pipe(Effect.catch(() => Effect.succeed(null)));
-    const answer = yield* telegram.call(chat.botId, "getForumTopics", { chat_id: Number(chatId) });
+    const latest = this.#latestKnown(chatId);
+    const titles = new Map<number, string>();
+    let before: number | undefined;
+    for (let pages = 0; pages < TOPIC_PAGES; pages += 1) {
+      const page = yield* call(
+        telegram,
+        chat.botId,
+        "getForumTopics",
+        {
+          chat_id: Number(chatId),
+          ...(before === undefined ? {} : { before_message_id: before }),
+          ...(latest === null ? {} : { latest_message_id: latest }),
+        },
+        MTPROTO_RETRIES,
+      );
+      for (const topic of page.topics ?? []) if (!titles.get(topic.topicId)) titles.set(topic.topicId, topic.title);
+      if (page.topicsBefore === undefined) break;
+      before = page.topicsBefore;
+    }
+    const untitled = [...titles].filter(([topicId, title]) => topicId !== GENERAL_TOPIC_ID && !title);
+    for (let start = 0; start < untitled.length; start += TELEGRAM_TOPICS_LIMIT) {
+      const page = yield* call(
+        telegram,
+        chat.botId,
+        "getForumTopics",
+        {
+          chat_id: Number(chatId),
+          topic_ids: untitled.slice(start, start + TELEGRAM_TOPICS_LIMIT).map(([topicId]) => topicId),
+        },
+        MTPROTO_RETRIES,
+      ).pipe(Effect.catch(() => Effect.succeed(null)));
+      for (const topic of page?.topics ?? []) if (topic.title) titles.set(topic.topicId, topic.title);
+    }
     const created: string[] = [];
-    for (const topic of answer.topics ?? []) {
-      const channel = yield* this.#lock.withPermit(this.#ensureTopicChannel(chatId, topic.topicId, topic.title));
+    for (const [topicId, title] of titles) {
+      const channel = yield* this.#lock.withPermit(this.#ensureTopicChannel(chatId, topicId, title));
       if (channel) created.push(channel.id);
     }
     for (const channelId of created)
@@ -379,9 +423,13 @@ export class TelegramChannelSync {
     const chat = this.#options.chat(chatId);
     const telegram = this.#options.telegram();
     if (topicId === GENERAL_TOPIC_ID || !chat || !telegram?.available()) return "";
-    const answer = yield* telegram
-      .call(chat.botId, "getForumTopics", { chat_id: Number(chatId), topic_ids: [topicId] })
-      .pipe(Effect.catch(() => Effect.succeed(null)));
+    const answer = yield* call(
+      telegram,
+      chat.botId,
+      "getForumTopics",
+      { chat_id: Number(chatId), topic_ids: [topicId] },
+      RATE_LIMIT_RETRIES,
+    ).pipe(Effect.catch(() => Effect.succeed(null)));
     return answer?.topics?.find((topic) => topic.topicId === topicId)?.title ?? "";
   });
 
@@ -424,9 +472,13 @@ export class TelegramChannelSync {
       const missing = new Set<number>();
       for (let start = 0; start < topicIds.length; start += TELEGRAM_TOPICS_LIMIT) {
         const asked = topicIds.slice(start, start + TELEGRAM_TOPICS_LIMIT);
-        const answer = yield* telegram
-          .call(chat.botId, "getForumTopics", { chat_id: Number(chatId), topic_ids: asked })
-          .pipe(Effect.catch(() => Effect.succeed(null)));
+        const answer = yield* call(
+          telegram,
+          chat.botId,
+          "getForumTopics",
+          { chat_id: Number(chatId), topic_ids: asked },
+          MTPROTO_RETRIES,
+        ).pipe(Effect.catch(() => Effect.succeed(null)));
         if (!answer?.topics) continue;
         const found = new Set(answer.topics.map((topic) => topic.topicId));
         for (const topicId of asked) if (!found.has(topicId)) missing.add(topicId);
@@ -434,6 +486,18 @@ export class TelegramChannelSync {
       if (missing.size) yield* this.#archiveTopics(chatId, missing);
     }
   });
+
+  #latestKnown(chatId: string): number | null {
+    let latest = 0;
+    for (const channel of this.#options.channels.list()) {
+      if (channel.telegramSync?.chatId !== chatId) continue;
+      const map = this.#maps.get(channel.id);
+      if (!map) continue;
+      for (const id of map.inbound.keys()) latest = Math.max(latest, id);
+      for (const entry of map.outbound.values()) latest = Math.max(latest, ...entry.ids);
+    }
+    return latest > 0 ? latest : null;
+  }
 
   #syncedChannel(chatId: string, topicId: number): Channel | null {
     return (
@@ -688,22 +752,29 @@ export class TelegramChannelSync {
   });
 }
 
-function call<M extends "sendMessage" | "deleteMessage">(
+function call<M extends TelegramCallMethod>(
   telegram: TelegramGateway,
   botId: string,
   method: M,
   params: TelegramCallParams[M],
+  retries = RATE_LIMIT_RETRIES,
   attempt = 0,
 ): Effect.Effect<TelegramCallResult, MessagingAdapterError> {
   return telegram.call(botId, method, params).pipe(
     Effect.catch((failure) => {
       const error = failure.cause;
-      if (!(error instanceof TelegramCallError) || error.errorCode !== 429 || attempt >= RATE_LIMIT_RETRIES)
+      if (!(error instanceof TelegramCallError) || error.errorCode !== 429 || attempt >= retries)
         return Effect.fail(failure);
-      const waitS = Math.min(Math.max(error.retryAfter ?? 1, 1), RATE_LIMIT_WAIT_LIMIT_S);
-      return Effect.sleep(waitS * 1_000).pipe(Effect.andThen(call(telegram, botId, method, params, attempt + 1)));
+      const waitS = Math.min(Math.max(error.retryAfter ?? retryAfter(error.message), 1), RATE_LIMIT_WAIT_LIMIT_S);
+      return Effect.sleep(waitS * 1_000).pipe(
+        Effect.andThen(call(telegram, botId, method, params, retries, attempt + 1)),
+      );
     }),
   );
+}
+
+function retryAfter(description: string): number {
+  return Number(/retry after (\d+)/iu.exec(description)?.[1] ?? 1);
 }
 
 function unparsable(failure: MessagingAdapterError): boolean {

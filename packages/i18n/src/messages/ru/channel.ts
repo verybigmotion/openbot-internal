@@ -86,7 +86,7 @@ export const messages = {
     "Вставьте ссылку на сообщение в теме группы Telegram, например https://t.me/c/1234567890/12/34. Сначала подключите группу в разделе «Маркетплейс → Приложения». Сообщения из темы приходят в этот канал, а ответы агентов уходят в тему.",
   "channel.telegram.connect": "Связать",
   "channel.telegram.connected": "Связано с темой {topic} в группе {chat}.",
-  "channel.telegram.imported": "Последние сообщения темы загружены.",
+  "channel.telegram.imported": "Последние сообщения темы загружаются. Они появятся в канале через несколько минут.",
   "channel.telegram.import": "Загрузить 100 сообщений",
   "channel.telegram.disconnect": "Отключить",
   "channel.telegram.agentPosts": "Отправлять ответы агентов в Telegram",

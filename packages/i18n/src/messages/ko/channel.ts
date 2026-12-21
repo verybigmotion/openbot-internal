@@ -81,7 +81,7 @@ export const messages = {
     "Telegram 그룹의 주제에 있는 메시지 링크를 붙여 넣으세요. 예: https://t.me/c/1234567890/12/34. 먼저 마켓플레이스 > 앱에서 그룹을 연결하세요. 주제의 메시지는 이 채널로 오고, 에이전트의 답변은 주제로 갑니다.",
   "channel.telegram.connect": "연결",
   "channel.telegram.connected": "{chat}의 주제 {topic}와 연결됨.",
-  "channel.telegram.imported": "주제의 최근 메시지를 불러왔습니다.",
+  "channel.telegram.imported": "주제의 최근 메시지를 불러오는 중입니다. 몇 분 안에 채널에 표시됩니다.",
   "channel.telegram.import": "메시지 100개 불러오기",
   "channel.telegram.disconnect": "연결 해제",
   "channel.telegram.agentPosts": "에이전트 답변을 Telegram으로 보내기",

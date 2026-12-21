@@ -86,7 +86,7 @@ export const messages = {
     "الصق رابط رسالة في موضوع داخل مجموعة Telegram، مثلًا https://t.me/c/1234567890/12/34. اربط المجموعة أولًا في المتجر > التطبيقات. تصل رسائل الموضوع إلى هذه القناة، وتذهب ردود الوكلاء إلى الموضوع.",
   "channel.telegram.connect": "ربط",
   "channel.telegram.connected": "مرتبطة بالموضوع {topic} في {chat}.",
-  "channel.telegram.imported": "تم تحميل آخر رسائل الموضوع.",
+  "channel.telegram.imported": "يجري تحميل آخر رسائل الموضوع. ستظهر في القناة خلال بضع دقائق.",
   "channel.telegram.import": "تحميل 100 رسالة",
   "channel.telegram.disconnect": "إلغاء الربط",
   "channel.telegram.agentPosts": "إرسال ردود الوكلاء إلى Telegram",

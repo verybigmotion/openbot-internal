@@ -77,7 +77,7 @@ export const messages = {
     "粘贴 Telegram 群组某个话题中一条消息的链接，例如 https://t.me/c/1234567890/12/34。请先在应用市场 > 应用中连接该群组。话题中的消息会进入此频道，智能体的回答会发到该话题。",
   "channel.telegram.connect": "关联",
   "channel.telegram.connected": "已关联 {chat} 中的话题 {topic}。",
-  "channel.telegram.imported": "已加载该话题的最新消息。",
+  "channel.telegram.imported": "正在加载该话题的最新消息。几分钟后会显示在频道中。",
   "channel.telegram.import": "加载 100 条消息",
   "channel.telegram.disconnect": "取消关联",
   "channel.telegram.agentPosts": "将智能体的回答发到 Telegram",

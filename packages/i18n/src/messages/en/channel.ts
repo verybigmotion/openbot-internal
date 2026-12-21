@@ -80,7 +80,7 @@ export const messages = defineMessages("channel", {
     "Paste a link to a message in a topic of a Telegram group, for example https://t.me/c/1234567890/12/34. Connect the group in Marketplace > Apps first. Messages from the topic come to this channel, and agent answers go to the topic.",
   "channel.telegram.connect": "Sync",
   "channel.telegram.connected": "Synced with topic {topic} in {chat}.",
-  "channel.telegram.imported": "The last messages of the topic are loaded.",
+  "channel.telegram.imported": "The last messages of the topic are loading. They show in the channel in some minutes.",
   "channel.telegram.import": "Load last 100 messages",
   "channel.telegram.disconnect": "Stop sync",
   "channel.telegram.agentPosts": "Send agent answers to Telegram",

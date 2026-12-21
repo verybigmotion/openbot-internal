@@ -221,6 +221,8 @@ const DISCORD_SESSION_WAIT_MS = 15_000;
 const DISCORD_CALL_TIMEOUT_MS = 60_000;
 const TELEGRAM_READY_TIMEOUT_MS = 10_000;
 const TELEGRAM_CALL_TIMEOUT_MS = 20_000;
+const TELEGRAM_MTPROTO_CALL_TIMEOUT_MS = 58_000;
+const TELEGRAM_MTPROTO_METHODS: ReadonlySet<TelegramCallMethod> = new Set(["getTopicHistory", "getForumTopics"]);
 
 export interface SignalIngressOptions {
   hostId(): string | null;
@@ -1340,7 +1342,10 @@ export class SignalIngress implements MessagingIngress {
         };
         socket.send(JSON.stringify(request));
       }).pipe(
-        Effect.timeoutOrElse({ duration: TELEGRAM_CALL_TIMEOUT_MS, orElse: () => Effect.succeed(TELEGRAM_TIMED_OUT) }),
+        Effect.timeoutOrElse({
+          duration: TELEGRAM_MTPROTO_METHODS.has(method) ? TELEGRAM_MTPROTO_CALL_TIMEOUT_MS : TELEGRAM_CALL_TIMEOUT_MS,
+          orElse: () => Effect.succeed(TELEGRAM_TIMED_OUT),
+        }),
         Effect.ensuring(Effect.sync(() => this.#telegramCalls.delete(requestId))),
       );
       if (answer.ok) return answer.result;

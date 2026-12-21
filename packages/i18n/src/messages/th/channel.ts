@@ -77,7 +77,7 @@ export const messages = {
     "วางลิงก์ไปยังข้อความในหัวข้อของกลุ่ม Telegram เช่น https://t.me/c/1234567890/12/34 เชื่อมต่อกลุ่มในมาร์เก็ตเพลส > แอปก่อน ข้อความจากหัวข้อจะเข้ามาในช่องนี้ และคำตอบของเอเจนต์จะส่งไปยังหัวข้อ",
   "channel.telegram.connect": "เชื่อม",
   "channel.telegram.connected": "เชื่อมกับหัวข้อ {topic} ใน {chat} แล้ว",
-  "channel.telegram.imported": "โหลดข้อความล่าสุดของหัวข้อแล้ว",
+  "channel.telegram.imported": "กำลังโหลดข้อความล่าสุดของหัวข้อ ข้อความจะปรากฏในช่องภายในไม่กี่นาที",
   "channel.telegram.import": "โหลด 100 ข้อความ",
   "channel.telegram.disconnect": "เลิกเชื่อม",
   "channel.telegram.agentPosts": "ส่งคำตอบของเอเจนต์ไปยัง Telegram",

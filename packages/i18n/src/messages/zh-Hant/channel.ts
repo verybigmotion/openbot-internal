@@ -78,7 +78,7 @@ export const messages = {
     "貼上 Telegram 群組某個話題中一條訊息的連結，例如 https://t.me/c/1234567890/12/34。請先在應用市場 > 應用中連線該群組。話題中的訊息會進入此頻道，智慧體的回答會發到該話題。",
   "channel.telegram.connect": "關聯",
   "channel.telegram.connected": "已關聯 {chat} 中的話題 {topic}。",
-  "channel.telegram.imported": "已載入該話題的最新訊息。",
+  "channel.telegram.imported": "正在載入該話題的最新訊息。幾分鐘後會顯示在頻道中。",
   "channel.telegram.import": "載入 100 條訊息",
   "channel.telegram.disconnect": "取消關聯",
   "channel.telegram.agentPosts": "將智慧體的回答發到 Telegram",

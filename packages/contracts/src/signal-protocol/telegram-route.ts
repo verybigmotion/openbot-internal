@@ -123,11 +123,14 @@ export interface TelegramCallParams {
     chat_id: number;
     message_thread_id: number;
     before_message_id?: number;
+    latest_message_id?: number;
     limit: number;
   };
   getForumTopics: {
     chat_id: number;
     topic_ids?: number[];
+    before_message_id?: number;
+    latest_message_id?: number;
   };
 }
 
@@ -157,6 +160,7 @@ export interface TelegramCallResult {
   history?: TelegramHistoryMessage[];
   historyBefore?: number;
   topics?: TelegramForumTopic[];
+  topicsBefore?: number;
 }
 
 export interface TelegramCallFailure {

@@ -79,7 +79,7 @@ export const messages = {
     "הדביקו קישור להודעה בנושא של קבוצת Telegram, למשל https://t.me/c/1234567890/12/34. קודם חברו את הקבוצה בחנות > אפליקציות. הודעות מהנושא מגיעות לערוץ הזה, ותשובות הסוכנים נשלחות לנושא.",
   "channel.telegram.connect": "קישור",
   "channel.telegram.connected": "מקושר לנושא {topic} ב-{chat}.",
-  "channel.telegram.imported": "ההודעות האחרונות של הנושא נטענו.",
+  "channel.telegram.imported": "ההודעות האחרונות של הנושא נטענות. הן יופיעו בערוץ בעוד כמה דקות.",
   "channel.telegram.import": "טעינת 100 הודעות",
   "channel.telegram.disconnect": "ביטול קישור",
   "channel.telegram.agentPosts": "שליחת תשובות הסוכנים ל-Telegram",

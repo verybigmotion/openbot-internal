@@ -2777,10 +2777,12 @@ export async function createApplicationServices({
   const service: AgentService = new AgentService({
     channelTelegram: {
       chat: (chatId, topicId, channelId) => channelTelegram.sync?.chatFor(chatId, topicId, channelId) ?? null,
-      importHistory: (channelId) =>
-        channelTelegram.sync
-          ? channelTelegram.sync.importHistory(channelId)
-          : Effect.fail(channelFailure(new Error(sourceText("error.backend.channelTelegramChatNotConnected")))),
+      importHistory: (channelId) => {
+        const sync = channelTelegram.sync;
+        return sync
+          ? Effect.sync(() => sync.importInBackground(channelId))
+          : Effect.fail(channelFailure(new Error(sourceText("error.backend.channelTelegramChatNotConnected"))));
+      },
       folderChanged: (channelId) => channelTelegram.sync?.folderChanged(channelId),
       importFolderHistory: (channelId) => channelTelegram.sync?.importFolderHistory(channelId),
       changed: (channelId) => channelTelegram.sync?.channelChanged(channelId),

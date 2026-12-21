@@ -345,6 +345,7 @@ function telegramResult(value: unknown): TelegramCallResult {
     ...(value.history === undefined ? {} : { history: telegramHistory(value.history) }),
     ...(value.historyBefore === undefined ? {} : { historyBefore: retryNumber(value.historyBefore) }),
     ...(value.topics === undefined ? {} : { topics: telegramTopics(value.topics) }),
+    ...(value.topicsBefore === undefined ? {} : { topicsBefore: retryNumber(value.topicsBefore) }),
   };
 }
 

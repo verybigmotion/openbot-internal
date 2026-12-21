@@ -136,11 +136,14 @@ const telegramCallParamsSchemas = {
     chat_id: telegramChatIdSchema,
     message_thread_id: telegramMessageIdSchema,
     before_message_id: telegramMessageIdSchema.optional(),
+    latest_message_id: telegramMessageIdSchema.optional(),
     limit: z.int().min(1).max(TELEGRAM_HISTORY_PAGE_LIMIT),
   }),
   getForumTopics: z.strictObject({
     chat_id: telegramChatIdSchema,
     topic_ids: z.array(telegramMessageIdSchema).min(1).max(TELEGRAM_TOPICS_LIMIT).optional(),
+    before_message_id: telegramMessageIdSchema.optional(),
+    latest_message_id: telegramMessageIdSchema.optional(),
   }),
 } satisfies { [Method in TelegramCallMethod]: z.ZodType<TelegramCallParams[Method]> };
 const telegramCall = <Method extends TelegramCallMethod>(method: Method) =>

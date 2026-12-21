@@ -86,7 +86,7 @@ export const messages = {
     "Wklej link do wiadomości w wątku grupy Telegram, na przykład https://t.me/c/1234567890/12/34. Najpierw połącz grupę w Marketplace > Aplikacje. Wiadomości z wątku trafiają do tego kanału, a odpowiedzi agentów do wątku.",
   "channel.telegram.connect": "Połącz",
   "channel.telegram.connected": "Połączono z wątkiem {topic} w {chat}.",
-  "channel.telegram.imported": "Załadowano ostatnie wiadomości wątku.",
+  "channel.telegram.imported": "Ostatnie wiadomości wątku są wczytywane. Pojawią się w kanale za kilka minut.",
   "channel.telegram.import": "Załaduj 100 wiadomości",
   "channel.telegram.disconnect": "Rozłącz",
   "channel.telegram.agentPosts": "Wysyłaj odpowiedzi agentów do Telegrama",
