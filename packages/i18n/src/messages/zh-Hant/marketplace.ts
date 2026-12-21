@@ -360,8 +360,8 @@ export const messages = {
   "marketplace.plugin.cloudflare.prompt.dns": "把我的 Cloudflare 帳號中各個區域的 DNS 記錄列出來。",
   "marketplace.plugin.supabase.tagline": "資料庫、日誌與 Edge Functions",
   "marketplace.plugin.supabase.description":
-    "Supabase 讓智慧體可以列出專案、執行 SQL、讀取表結構和日誌、檢視 advisors 的安全與效能建議、列出 edge functions 和分支，並搜尋 Supabase 文件。每位使用者在瀏覽器中登入自己的 Supabase 賬戶並選擇一個組織。智慧體只有只讀許可權：SQL 以只讀資料庫使用者執行，智慧體不能更改資料、應用遷移、部署 edge functions，也不能建立或暫停專案。",
-  "marketplace.plugin.supabase.app": "通過 Supabase 的 MCP 伺服器（瀏覽器登入）只讀訪問資料庫、日誌和 edge functions。",
+    "Supabase 讓智慧體可以列出專案、執行 SQL、讀取表結構和日誌、檢視 advisors 的安全與效能建議、列出 edge functions 和分支，並搜尋 Supabase 文件。每位使用者在瀏覽器中登入自己的 Supabase 帳戶並選擇一個組織。智慧體只有只讀權限：SQL 以只讀資料庫使用者執行，智慧體不能更改資料、應用遷移、部署 edge functions，也不能建立或暫停專案。",
+  "marketplace.plugin.supabase.app": "透過 Supabase 的 MCP 伺服器（瀏覽器登入）只讀訪問資料庫、日誌和 edge functions。",
   "marketplace.plugin.supabase.prompt.projects": "我的 Supabase 組織中有哪些專案？",
   "marketplace.plugin.supabase.prompt.tables": "列出我的 Supabase 資料庫中的表和列。",
   "marketplace.plugin.supabase.prompt.errors": "我的 Supabase 專案在過去一小時記錄了哪些錯誤？",
