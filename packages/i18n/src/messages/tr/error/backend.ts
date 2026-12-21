@@ -603,7 +603,8 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "Bu kanal Telegram'a bağlı değil.",
   "error.backend.channelTelegramLinkInvalid":
     "Bir Telegram grubundaki bir konudaki mesajın bağlantısını yapıştırın, örneğin https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "Önce bu Telegram grubunu Bağlayıcılar bölümünde bağlayın.",
+  "error.backend.channelTelegramChatNotConnected":
+    "Önce bu Telegram grubunu Mağaza > Uygulama listesi bölümünde bağlayın.",
   "error.backend.channelTelegramTopicTaken": "Bu Telegram konusuna zaten başka bir kanal bağlı.",
   "error.backend.channelTelegramHistoryUnavailable": "Telegram mesajları yüklenemedi. Daha sonra tekrar deneyin.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -79,12 +79,15 @@ export const messages = {
     "Ajanlar yalnızca bir mesaj onları @ ile etiketlediğinde veya mesajlarından birine yanıt verdiğinde yanıtlar. Diğer mesajlar sohbette yanıtsız kalır.",
   "channel.telegram.label": "Telegram konusu",
   "channel.telegram.linkHelp":
-    "Bir Telegram grubundaki bir konudaki mesajın bağlantısını yapıştırın, örneğin https://t.me/c/1234567890/12/34. Önce grubu Bağlayıcılar bölümünde bağlayın. Konudaki mesajlar bu kanala gelir, ajanların yanıtları konuya gider.",
+    "Bir Telegram grubundaki bir konudaki mesajın bağlantısını yapıştırın, örneğin https://t.me/c/1234567890/12/34. Önce grubu Mağaza > Uygulama listesi bölümünde bağlayın. Konudaki mesajlar bu kanala gelir, ajanların yanıtları konuya gider.",
   "channel.telegram.connect": "Bağla",
   "channel.telegram.connected": "{chat} içindeki {topic} konusuna bağlı.",
   "channel.telegram.imported": "Konunun son mesajları yüklendi.",
   "channel.telegram.import": "100 mesajı yükle",
   "channel.telegram.disconnect": "Bağlantıyı kes",
+  "channel.telegram.agentPosts": "Ajan yanıtlarını Telegram'a gönder",
+  "channel.telegram.agentPostsDescription":
+    "Kapalıyken konudaki mesajlar yine bu kanala gelir, ancak ajan yanıtları OpenBot'ta kalır.",
   "channel.settings.browser": "Tarayıcı",
   "channel.settings.browserEveryone": "Tüm üyeler",
   "channel.settings.browserNone": "Hiç kimse",

@@ -629,7 +629,8 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "このチャンネルは Telegram と連携していません。",
   "error.backend.channelTelegramLinkInvalid":
     "Telegram グループのトピック内のメッセージへのリンクを貼り付けてください(例: https://t.me/c/1234567890/12/34)。",
-  "error.backend.channelTelegramChatNotConnected": "先にコネクタでこの Telegram グループを接続してください。",
+  "error.backend.channelTelegramChatNotConnected":
+    "先にマーケットプレイス > アプリでこの Telegram グループを接続してください。",
   "error.backend.channelTelegramTopicTaken": "この Telegram トピックは別のチャンネルと連携済みです。",
   "error.backend.channelTelegramHistoryUnavailable":
     "Telegram のメッセージを読み込めませんでした。後でもう一度お試しください。",

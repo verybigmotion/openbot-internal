@@ -571,7 +571,7 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "הערוץ הזה לא מקושר ל-Telegram.",
   "error.backend.channelTelegramLinkInvalid":
     "הדביקו קישור להודעה בנושא של קבוצת Telegram, למשל https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "קודם חברו את קבוצת Telegram הזו במחברים.",
+  "error.backend.channelTelegramChatNotConnected": "קודם חברו את קבוצת Telegram הזו בחנות > אפליקציות.",
   "error.backend.channelTelegramTopicTaken": "ערוץ אחר כבר מקושר לנושא הזה ב-Telegram.",
   "error.backend.channelTelegramHistoryUnavailable": "לא ניתן לטעון את ההודעות מ-Telegram. נסו שוב מאוחר יותר.",
 } as const satisfies PartialTranslation<typeof source>;

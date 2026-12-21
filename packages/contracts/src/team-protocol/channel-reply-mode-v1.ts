@@ -13,10 +13,20 @@ function mode(value: unknown) {
 export function channelReplyModeRequest(path: string, value: unknown): TeamProtocolV2Json | null {
   if (teamRoutePathname(path) !== CHANNEL_ROUTES.command || !isDynamicRecord(value)) return null;
   const { type, operationId, channelId } = value;
-  if (type !== "set-reply-mode" && type !== "set-telegram-sync" && type !== "import-telegram-history") return null;
+  if (
+    type !== "set-reply-mode" &&
+    type !== "set-telegram-sync" &&
+    type !== "import-telegram-history" &&
+    type !== "set-telegram-agent-posts"
+  )
+    return null;
   if (!isIdentifier(channelId) || !isIdentifier(operationId)) throw new Error("Invalid channel command.");
   if (type === "import-telegram-history") return { type, operationId, channelId };
   if (type === "set-telegram-sync") return { type, operationId, channelId, link: telegramLink(value.link) };
+  if (type === "set-telegram-agent-posts") {
+    if (typeof value.enabled !== "boolean") throw new Error("Invalid channel command.");
+    return { type, operationId, channelId, enabled: value.enabled };
+  }
   return { type, operationId, channelId, mode: mode(value.mode) };
 }
 
@@ -32,6 +42,7 @@ function telegramSync(value: unknown): TeamProtocolV2Json {
     topicId: value.topicId,
     chatTitle: value.chatTitle,
     sinceSequence: value.sinceSequence,
+    ...(value.agentPostsOff ? { agentPostsOff: true } : {}),
   };
 }
 

@@ -637,7 +637,7 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "Este canal não está vinculado ao Telegram.",
   "error.backend.channelTelegramLinkInvalid":
     "Cole o link de uma mensagem em um tópico de um grupo do Telegram, por exemplo https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "Primeiro conecte este grupo do Telegram em Conectores.",
+  "error.backend.channelTelegramChatNotConnected": "Primeiro conecte este grupo do Telegram em Marketplace > Apps.",
   "error.backend.channelTelegramTopicTaken": "Outro canal já está vinculado a este tópico do Telegram.",
   "error.backend.channelTelegramHistoryUnavailable":
     "Não foi possível carregar as mensagens do Telegram. Tente novamente mais tarde.",

@@ -83,12 +83,15 @@ export const messages = {
     "Агенты отвечают, только если сообщение отмечает их через @ или отвечает на их сообщение. Остальные сообщения остаются в чате без ответа.",
   "channel.telegram.label": "Тема Telegram",
   "channel.telegram.linkHelp":
-    "Вставьте ссылку на сообщение в теме группы Telegram, например https://t.me/c/1234567890/12/34. Сначала подключите группу в разделе «Коннекторы». Сообщения из темы приходят в этот канал, а ответы агентов уходят в тему.",
+    "Вставьте ссылку на сообщение в теме группы Telegram, например https://t.me/c/1234567890/12/34. Сначала подключите группу в разделе «Маркетплейс → Приложения». Сообщения из темы приходят в этот канал, а ответы агентов уходят в тему.",
   "channel.telegram.connect": "Связать",
   "channel.telegram.connected": "Связано с темой {topic} в группе {chat}.",
   "channel.telegram.imported": "Последние сообщения темы загружены.",
   "channel.telegram.import": "Загрузить 100 сообщений",
   "channel.telegram.disconnect": "Отключить",
+  "channel.telegram.agentPosts": "Отправлять ответы агентов в Telegram",
+  "channel.telegram.agentPostsDescription":
+    "Если выключено, сообщения из темы всё равно приходят в канал, а ответы агентов остаются в OpenBot.",
   "channel.settings.browser": "Браузер",
   "channel.settings.browserEveryone": "Все участники",
   "channel.settings.browserNone": "Никто",

@@ -963,7 +963,9 @@ export function agentIpcHandlers({
           )
             throw new Error(sourceText("error.remote.channelsUnsupported"));
           if (
-            (input.type === "set-telegram-sync" || input.type === "import-telegram-history") &&
+            (input.type === "set-telegram-sync" ||
+              input.type === "import-telegram-history" ||
+              input.type === "set-telegram-agent-posts") &&
             !remoteServers.supportsCapability(serverId, CHANNEL_TELEGRAM_SYNC_CAPABILITY)
           )
             throw new Error(sourceText("error.remote.channelsUnsupported"));

@@ -580,7 +580,7 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "هذه القناة غير مرتبطة بـ Telegram.",
   "error.backend.channelTelegramLinkInvalid":
     "الصق رابط رسالة في موضوع داخل مجموعة Telegram، مثلًا https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "اربط مجموعة Telegram هذه أولًا في الموصلات.",
+  "error.backend.channelTelegramChatNotConnected": "اربط مجموعة Telegram هذه أولًا في المتجر > التطبيقات.",
   "error.backend.channelTelegramTopicTaken": "قناة أخرى مرتبطة بالفعل بموضوع Telegram هذا.",
   "error.backend.channelTelegramHistoryUnavailable": "تعذر تحميل رسائل Telegram. حاول مرة أخرى لاحقًا.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -740,6 +740,13 @@ export function createChannelsController(env: ChannelsEnvironment) {
               command({ type: "set-telegram-sync", channelId: channel.id, operationId: crypto.randomUUID(), link }),
             onImport: () =>
               command({ type: "import-telegram-history", channelId: channel.id, operationId: crypto.randomUUID() }),
+            onAgentPosts: (enabled: boolean) =>
+              command({
+                type: "set-telegram-agent-posts",
+                channelId: channel.id,
+                operationId: crypto.randomUUID(),
+                enabled,
+              }),
           }
         : undefined,
     isolationSupported: () => supported() && env.isolationSupported(),

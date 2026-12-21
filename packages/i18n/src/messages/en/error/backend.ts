@@ -626,7 +626,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.channelTelegramSyncOff": "This channel is not synced with Telegram.",
   "error.backend.channelTelegramLinkInvalid":
     "Paste a link to a message in a topic of a Telegram group, for example https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "Connect this Telegram group in Connectors first.",
+  "error.backend.channelTelegramChatNotConnected": "Connect this Telegram group in Marketplace > Apps first.",
   "error.backend.channelTelegramTopicTaken": "Another channel already syncs with this Telegram topic.",
   "error.backend.channelTelegramHistoryUnavailable": "Telegram messages could not be loaded. Try again later.",
 });

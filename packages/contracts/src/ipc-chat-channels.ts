@@ -19,6 +19,7 @@ export interface ChannelTelegramSync {
   topicId: number;
   chatTitle: string;
   sinceSequence: number;
+  agentPostsOff?: true;
 }
 export interface ChannelRetry {
   attempt: number;
@@ -227,6 +228,7 @@ export type ChannelCommand =
   | { type: "set-reply-mode"; operationId: string; channelId: string; mode: ChannelReplyMode }
   | { type: "set-telegram-sync"; operationId: string; channelId: string; link: string | null }
   | { type: "import-telegram-history"; operationId: string; channelId: string }
+  | { type: "set-telegram-agent-posts"; operationId: string; channelId: string; enabled: boolean }
   | { type: "retry-now" | "pause-retry"; operationId: string; channelId: string; taskId: string; revision: number }
   | {
       type: "save";
@@ -398,7 +400,8 @@ export function isChannelTelegramSync(value: unknown): value is ChannelTelegramS
     Number.isSafeInteger(value.topicId) &&
     value.topicId > 0 &&
     isBoundedString(value.chatTitle, 256) &&
-    sequence(value.sinceSequence)
+    sequence(value.sinceSequence) &&
+    (value.agentPostsOff === undefined || value.agentPostsOff === true)
   );
 }
 
@@ -685,6 +688,8 @@ export function parseChannelCommand(value: unknown): ChannelCommand {
   if (value.type === "set-telegram-sync" && (value.link === null || isTelegramTopicLink(value.link)))
     return { ...common, type: value.type, link: value.link };
   if (value.type === "import-telegram-history") return { ...common, type: value.type };
+  if (value.type === "set-telegram-agent-posts" && typeof value.enabled === "boolean")
+    return { ...common, type: value.type, enabled: value.enabled };
   if (
     (value.type === "retry-now" || value.type === "pause-retry") &&
     isIdentifier(value.taskId) &&

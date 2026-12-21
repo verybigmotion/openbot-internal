@@ -647,6 +647,7 @@ interface ChannelTelegramSyncSettings {
   sync: ChannelTelegramSync | null;
   onLink(link: string | null): Promise<boolean>;
   onImport(): Promise<boolean>;
+  onAgentPosts(enabled: boolean): Promise<boolean>;
 }
 
 function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings; pending: boolean }) {
@@ -693,6 +694,15 @@ function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings
           <Show when={imported()}>
             <span class="ui-field-limit">{t("channel.telegram.imported")}</span>
           </Show>
+          <SwitchField
+            checked={!sync().agentPostsOff}
+            disabled={props.pending}
+            onChange={(enabled) => {
+              if (enabled === Boolean(sync().agentPostsOff)) void props.settings.onAgentPosts(enabled);
+            }}
+            label={t("channel.telegram.agentPosts")}
+            description={t("channel.telegram.agentPostsDescription")}
+          />
           <ItemActions>
             <Button
               size="sm"

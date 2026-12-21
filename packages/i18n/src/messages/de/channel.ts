@@ -78,12 +78,15 @@ export const messages = {
     "Agenten antworten nur, wenn eine Nachricht sie mit @ erwähnt oder auf eine ihrer Nachrichten antwortet. Andere Nachrichten bleiben ohne Antwort im Chat.",
   "channel.telegram.label": "Telegram-Thema",
   "channel.telegram.linkHelp":
-    "Füge einen Link zu einer Nachricht in einem Thema einer Telegram-Gruppe ein, zum Beispiel https://t.me/c/1234567890/12/34. Verbinde die Gruppe zuerst unter Connectors. Nachrichten aus dem Thema kommen in diesen Kanal, Antworten der Agenten gehen in das Thema.",
+    "Füge einen Link zu einer Nachricht in einem Thema einer Telegram-Gruppe ein, zum Beispiel https://t.me/c/1234567890/12/34. Verbinde die Gruppe zuerst unter Marketplace > Apps. Nachrichten aus dem Thema kommen in diesen Kanal, Antworten der Agenten gehen in das Thema.",
   "channel.telegram.connect": "Verbinden",
   "channel.telegram.connected": "Verbunden mit Thema {topic} in {chat}.",
   "channel.telegram.imported": "Die letzten Nachrichten des Themas sind geladen.",
   "channel.telegram.import": "100 Nachrichten laden",
   "channel.telegram.disconnect": "Trennen",
+  "channel.telegram.agentPosts": "Antworten der Agenten an Telegram senden",
+  "channel.telegram.agentPostsDescription":
+    "Wenn dies aus ist, kommen Nachrichten aus dem Thema weiter in diesen Kanal, aber Antworten der Agenten bleiben in OpenBot.",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Alle Mitglieder",
   "channel.settings.browserNone": "Niemand",

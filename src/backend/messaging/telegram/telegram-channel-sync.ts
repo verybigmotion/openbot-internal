@@ -305,6 +305,7 @@ export class TelegramChannelSync {
       if (message.sequence <= sync.sinceSequence) continue;
       const text = outboundText(message, taskStates);
       const entry = map.outbound.get(message.id);
+      if (sync.agentPostsOff && !entry) continue;
       if (text === null) {
         if (entry?.ids.length) {
           yield* this.#deleteAll(telegram, chat.botId, sync.chatId, entry.ids);

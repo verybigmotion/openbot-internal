@@ -533,7 +533,7 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "此頻道未與 Telegram 關聯。",
   "error.backend.channelTelegramLinkInvalid":
     "請貼上 Telegram 群組某個話題中一條訊息的連結，例如 https://t.me/c/1234567890/12/34。",
-  "error.backend.channelTelegramChatNotConnected": "請先在聯結器中連線此 Telegram 群組。",
+  "error.backend.channelTelegramChatNotConnected": "請先在應用市場 > 應用中連線此 Telegram 群組。",
   "error.backend.channelTelegramTopicTaken": "另一個頻道已與此 Telegram 話題關聯。",
   "error.backend.channelTelegramHistoryUnavailable": "無法載入 Telegram 訊息。請稍後再試。",
 } as const satisfies PartialTranslation<typeof source>;

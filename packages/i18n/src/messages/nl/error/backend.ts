@@ -637,7 +637,7 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "Dit kanaal is niet aan Telegram gekoppeld.",
   "error.backend.channelTelegramLinkInvalid":
     "Plak een link naar een bericht in een onderwerp van een Telegram-groep, bijvoorbeeld https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "Koppel deze Telegram-groep eerst bij Connectors.",
+  "error.backend.channelTelegramChatNotConnected": "Koppel deze Telegram-groep eerst bij Marktplaats > Apps.",
   "error.backend.channelTelegramTopicTaken": "Een ander kanaal is al aan dit Telegram-onderwerp gekoppeld.",
   "error.backend.channelTelegramHistoryUnavailable":
     "De Telegram-berichten konden niet worden geladen. Probeer het later opnieuw.",

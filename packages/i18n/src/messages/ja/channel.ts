@@ -77,12 +77,15 @@ export const messages = {
     "エージェントは、@ でメンションされたメッセージか、自分のメッセージへの返信にだけ答えます。ほかのメッセージには返信しません。",
   "channel.telegram.label": "Telegram のトピック",
   "channel.telegram.linkHelp":
-    "Telegram グループのトピック内のメッセージへのリンクを貼り付けてください(例: https://t.me/c/1234567890/12/34)。先にコネクタでグループを接続してください。トピックのメッセージはこのチャンネルに届き、エージェントの回答はトピックに送られます。",
+    "Telegram グループのトピック内のメッセージへのリンクを貼り付けてください(例: https://t.me/c/1234567890/12/34)。先にマーケットプレイス > アプリでグループを接続してください。トピックのメッセージはこのチャンネルに届き、エージェントの回答はトピックに送られます。",
   "channel.telegram.connect": "連携",
   "channel.telegram.connected": "{chat} のトピック {topic} と連携中です。",
   "channel.telegram.imported": "トピックの最新メッセージを読み込みました。",
   "channel.telegram.import": "100 件を読み込む",
   "channel.telegram.disconnect": "連携を解除",
+  "channel.telegram.agentPosts": "エージェントの回答を Telegram に送信",
+  "channel.telegram.agentPostsDescription":
+    "オフの場合も、トピックのメッセージはこのチャンネルに届きますが、エージェントの回答は OpenBot に残ります。",
   "channel.settings.browser": "ブラウザー",
   "channel.settings.browserEveryone": "すべてのメンバー",
   "channel.settings.browserNone": "なし",

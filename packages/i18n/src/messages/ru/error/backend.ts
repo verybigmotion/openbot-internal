@@ -613,7 +613,8 @@ export const messages = {
   "error.backend.channelTelegramSyncOff": "Этот канал не связан с Telegram.",
   "error.backend.channelTelegramLinkInvalid":
     "Вставьте ссылку на сообщение в теме группы Telegram, например https://t.me/c/1234567890/12/34.",
-  "error.backend.channelTelegramChatNotConnected": "Сначала подключите эту группу Telegram в разделе «Коннекторы».",
+  "error.backend.channelTelegramChatNotConnected":
+    "Сначала подключите эту группу Telegram в разделе «Маркетплейс → Приложения».",
   "error.backend.channelTelegramTopicTaken": "С этой темой Telegram уже связан другой канал.",
   "error.backend.channelTelegramHistoryUnavailable": "Не удалось загрузить сообщения из Telegram. Попробуйте позже.",
 } as const satisfies PartialTranslation<typeof source>;

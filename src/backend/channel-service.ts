@@ -25,6 +25,7 @@ import {
   type ChannelRoutingConversationEventAction,
   type ChannelTask,
   type ChannelTaskWait,
+  type ChannelTelegramSync,
   CONTEXT_RESET_ITEM_TYPE,
   type ConversationMessage,
   type ConversationSnapshot,
@@ -898,10 +899,28 @@ export class ChannelService {
                 sinceSequence: same
                   ? previous.sinceSequence
                   : yield* channelSync(() => this.store.pageWithoutExtent(channel.id, undefined, 1).throughSequence),
+                ...(same && previous.agentPostsOff ? { agentPostsOff: true as const } : {}),
               },
             }
           : rest;
       const result = yield* channelSync(() => this.store.update(next, {}, operationId));
+      this.publish(channel.id);
+      return result;
+    }
+    if (command.type === "set-telegram-agent-posts") {
+      const sync = channel.telegramSync;
+      if (!sync) return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramSyncOff")));
+      const { agentPostsOff, ...on } = sync;
+      if (command.enabled !== Boolean(agentPostsOff)) return channel;
+      const telegramSync: ChannelTelegramSync = command.enabled
+        ? {
+            ...on,
+            sinceSequence: yield* channelSync(
+              () => this.store.pageWithoutExtent(channel.id, undefined, 1).throughSequence,
+            ),
+          }
+        : { ...on, agentPostsOff: true };
+      const result = yield* channelSync(() => this.store.update({ ...channel, telegramSync }, {}, operationId));
       this.publish(channel.id);
       return result;
     }
