@@ -2671,6 +2671,38 @@ export const MOBILE_PLUGINS: readonly MobilePlugin[] = [
     ],
   },
   {
+    slug: "amplitude-eu",
+    name: "Amplitude EU",
+    tagline: "Product analytics",
+    description:
+      "Amplitude EU lets agents query events, charts, dashboards, and experiments in the projects that the signed-in user can access. Each user signs in to their own Amplitude account in the EU data center (eu.amplitude.com) through the browser.",
+    category: "data-analytics",
+    creatorName: "Amplitude",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-retention", text: "How did week-one retention change after the last release?" },
+      { id: "prompt-funnel", text: "Where do users drop off in the signup funnel?" },
+      { id: "prompt-experiment", text: "Summarize the results of the running checkout experiment." },
+    ],
+    websiteUrl: "https://amplitude.com",
+    privacyPolicyUrl: "https://amplitude.com/privacy",
+    termsUrl: "https://amplitude.com/terms",
+    featured: false,
+    apps: [
+      {
+        id: "app-amplitude-eu-mcp",
+        name: "Amplitude EU",
+        description: "Product analytics queries and charts, over Amplitude's EU MCP server with browser sign-in.",
+        server: {
+          name: "amplitude-eu",
+          transport: "http",
+          url: "https://mcp.eu.amplitude.com/mcp",
+          auth: [{ id: "amplitude-eu-oauth", kind: "link", label: "Sign in" }],
+        },
+      },
+    ],
+  },
+  {
     slug: "ando",
     name: "Ando",
     tagline: "Team chat with agents",

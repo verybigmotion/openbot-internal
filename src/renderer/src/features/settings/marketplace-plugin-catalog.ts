@@ -3184,6 +3184,46 @@ const AMPLITUDE: MarketplacePluginDetail = {
   shareUrl: "https://openbot.run/plugins/amplitude",
 };
 
+const AMPLITUDE_EU: MarketplacePluginDetail = {
+  id: "plugin-amplitude-eu",
+  slug: "amplitude-eu",
+  name: "Amplitude EU",
+  tagline: "Product analytics",
+  description:
+    "Amplitude EU lets agents query events, charts, dashboards, and experiments in the projects that the signed-in user can access. Each user signs in to their own Amplitude account in the EU data center (eu.amplitude.com) through the browser.",
+  category: "data-analytics",
+  creatorName: "Amplitude",
+  iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-retention", text: "How did week-one retention change after the last release?" },
+    { id: "prompt-funnel", text: "Where do users drop off in the signup funnel?" },
+    { id: "prompt-experiment", text: "Summarize the results of the running checkout experiment." },
+  ],
+  apps: [
+    {
+      id: "app-amplitude-eu-mcp",
+      name: "Amplitude EU",
+      description: "Product analytics queries and charts, over Amplitude's EU MCP server with browser sign-in.",
+      iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+      server: {
+        name: "amplitude-eu",
+        transport: "http",
+        url: "https://mcp.eu.amplitude.com/mcp",
+        auth: [{ id: "amplitude-eu-oauth", kind: "link", label: "Sign in" }],
+      },
+    },
+  ],
+  websiteUrl: "https://amplitude.com",
+  privacyPolicyUrl: "https://amplitude.com/privacy",
+  termsUrl: "https://amplitude.com/terms",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/amplitude-eu",
+};
+
 const ANDO: MarketplacePluginDetail = {
   id: "plugin-ando",
   slug: "ando",
@@ -11303,6 +11343,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   ALPHAVANTAGE,
   AMPLEMARKET,
   AMPLITUDE,
+  AMPLITUDE_EU,
   ANDO,
   APIFY,
   APOLLO,

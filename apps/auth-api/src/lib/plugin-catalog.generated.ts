@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "a15f0124acfc3d19fb586d90e23f4f4f630b5b57048ab082e216c9e6198b49da",
+  catalogSha256: "9f02fb86a4d0c393632dedae8c41cafd9075c51752a9a2cf1cf28d4834b307fd",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
@@ -451,6 +451,12 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       version: "1.0.0",
       featured: false,
       detailSha256: "dfea89a562de4415eb11320331b08ebe0b1baa78f04359b0fd76be865fbe363f",
+    },
+    {
+      slug: "amplitude-eu",
+      version: "1.0.0",
+      featured: false,
+      detailSha256: "e7cb7051878e4f0db8bd7ef85f883eae34845a2f82f4a992c3b113209f605146",
     },
     {
       slug: "ando",
@@ -4404,6 +4410,40 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
           transport: "http",
           url: "https://mcp.amplitude.com/mcp",
           auth: [{ id: "amplitude-oauth", kind: "link", label: "Sign in" }],
+        },
+      },
+    ],
+    websiteUrl: "https://amplitude.com",
+    privacyPolicyUrl: "https://amplitude.com/privacy",
+    termsUrl: "https://amplitude.com/terms",
+    skills: [],
+  },
+  "amplitude-eu": {
+    slug: "amplitude-eu",
+    name: "Amplitude EU",
+    tagline: "Product analytics",
+    description:
+      "Amplitude EU lets agents query events, charts, dashboards, and experiments in the projects that the signed-in user can access. Each user signs in to their own Amplitude account in the EU data center (eu.amplitude.com) through the browser.",
+    category: "data-analytics",
+    creatorName: "Amplitude",
+    iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-retention", text: "How did week-one retention change after the last release?" },
+      { id: "prompt-funnel", text: "Where do users drop off in the signup funnel?" },
+      { id: "prompt-experiment", text: "Summarize the results of the running checkout experiment." },
+    ],
+    apps: [
+      {
+        id: "app-amplitude-eu-mcp",
+        name: "Amplitude EU",
+        description: "Product analytics queries and charts, over Amplitude's EU MCP server with browser sign-in.",
+        iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+        server: {
+          name: "amplitude-eu",
+          transport: "http",
+          url: "https://mcp.eu.amplitude.com/mcp",
+          auth: [{ id: "amplitude-eu-oauth", kind: "link", label: "Sign in" }],
         },
       },
     ],

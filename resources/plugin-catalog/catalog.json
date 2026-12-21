@@ -435,6 +435,12 @@
       "detailSha256": "dfea89a562de4415eb11320331b08ebe0b1baa78f04359b0fd76be865fbe363f"
     },
     {
+      "slug": "amplitude-eu",
+      "version": "1.0.0",
+      "featured": false,
+      "detailSha256": "e7cb7051878e4f0db8bd7ef85f883eae34845a2f82f4a992c3b113209f605146"
+    },
+    {
       "slug": "ando",
       "version": "1.0.0",
       "featured": false,
