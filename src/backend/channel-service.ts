@@ -131,6 +131,8 @@ export interface ChannelHooks {
   changed(channelId: string, revision: number, messagesOnly?: boolean): void;
   telegramChat?(chatId: string, topicId: number, channelId: string): { title: string } | "taken" | null;
   importTelegramHistory?(channelId: string): Effect.Effect<void, ChannelOperationError>;
+  telegramFolderChanged?(channelId: string): void;
+  importTelegramFolderHistory?(channelId: string): void;
   queueHoldChanged?(): void;
   memberFoldersChanged?(agentIds: readonly string[]): void;
   memoriesChanged?(channelId: string): void;
@@ -207,6 +209,8 @@ export interface ChannelExternalMessage {
 type ChannelServiceCommand = ChannelCommand | ChannelHandoffCommand | ChannelExternalSendCommand;
 
 export type ChannelActor = { id: string; name: string; unusableAgentIds?: ReadonlySet<string> };
+
+const TELEGRAM_ACTOR: ChannelActor = { id: "telegram-sync", name: "Telegram" };
 
 const CHANNEL_HANDOFF_AUTHOR_PREFIX = "agent:";
 
@@ -293,6 +297,8 @@ export class ChannelService {
       beforeApply: (command: ChannelCommand) => ChannelCommand | null = (queued) => queued,
     ) => {
       if (command.type === "import-telegram-history") return this.#importTelegramHistory(command.channelId);
+      if (command.type === "import-telegram-folder-history")
+        return this.#importTelegramFolderHistory(command.channelId);
       const operation = Effect.suspend(() => {
         const next = beforeApply(command);
         return next ? this.apply(next, actor) : channelSync(() => this.store.get(command.channelId));
@@ -312,6 +318,88 @@ export class ChannelService {
       return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramSyncOff")));
     yield* this.hooks.importTelegramHistory(channelId);
     return yield* channelSync(() => this.store.get(channelId));
+  });
+
+  readonly #importTelegramFolderHistory = Effect.fn("ChannelService.importTelegramFolderHistory")(function* (
+    this: ChannelService,
+    channelId: string,
+  ) {
+    const channel = yield* channelSync(() => this.store.get(channelId));
+    if (!channel.telegramSync?.folder || !this.hooks.importTelegramFolderHistory)
+      return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramSyncOff")));
+    this.hooks.importTelegramFolderHistory(channelId);
+    return channel;
+  });
+
+  readonly createTelegramTopicChannel = Effect.fn("ChannelService.createTelegramTopicChannel")(function* (
+    this: ChannelService,
+    input: { channelId: string; template: Channel; name: string; sync: ChannelTelegramSync },
+  ) {
+    const { template, sync } = input;
+    const draft: ChannelDraft = {
+      name: input.name,
+      title: "",
+      instructions: template.instructions,
+      members: template.members,
+      leadAgentId: template.leadAgentId,
+      ...(template.isolated === undefined ? {} : { isolated: template.isolated }),
+      ...(template.browser === undefined ? {} : { browser: template.browser }),
+    };
+    const operationId = `telegram-topic-${sync.chatId}-${sync.topicId}-${input.channelId}`;
+    yield* this.command({ type: "save", operationId, channelId: input.channelId, draft }, TELEGRAM_ACTOR);
+    const created = yield* channelSync(() => this.store.get(input.channelId));
+    const sinceSequence = yield* channelSync(
+      () => this.store.pageWithoutExtent(input.channelId, undefined, 1).throughSequence,
+    );
+    const result = yield* channelSync(() =>
+      this.store.update(
+        {
+          ...created,
+          ...(template.replyMode === undefined ? {} : { replyMode: template.replyMode }),
+          telegramSync: { ...sync, sinceSequence },
+        },
+        {},
+        `${TELEGRAM_ACTOR.id}:${operationId}:sync`,
+      ),
+    );
+    this.publish(input.channelId);
+    return result;
+  });
+
+  readonly renameTelegramChannel = Effect.fn("ChannelService.renameTelegramChannel")(function* (
+    this: ChannelService,
+    channelId: string,
+    name: string,
+  ) {
+    const channel = yield* channelSync(() => this.store.get(channelId));
+    if (channel.archived || channel.name === name) return channel;
+    const { title, instructions, members, leadAgentId, isolated, browser, icon } = channel;
+    const draft: ChannelDraft = {
+      name,
+      title,
+      instructions,
+      members,
+      leadAgentId,
+      ...(isolated === undefined ? {} : { isolated }),
+      ...(browser === undefined ? {} : { browser }),
+      ...(icon === undefined ? {} : { icon }),
+    };
+    return yield* this.command(
+      { type: "save", operationId: `telegram-rename-${randomUUID()}`, channelId, draft, update: true },
+      TELEGRAM_ACTOR,
+    );
+  });
+
+  readonly archiveTelegramChannel = Effect.fn("ChannelService.archiveTelegramChannel")(function* (
+    this: ChannelService,
+    channelId: string,
+  ) {
+    const channel = yield* channelSync(() => this.store.get(channelId));
+    if (channel.archived) return channel;
+    return yield* this.command(
+      { type: "archive", operationId: `telegram-archive-${channelId}`, channelId },
+      TELEGRAM_ACTOR,
+    );
   });
 
   readonly receiveExternal = Effect.fn("ChannelService.receiveExternal")((input: ChannelExternalMessage) =>
@@ -879,7 +967,7 @@ export class ChannelService {
       return result;
     }
     if (channel.archived) return yield* channelFailure(new Error(sourceText("error.backend.channelArchived")));
-    if (command.type === "import-telegram-history") return channel;
+    if (command.type === "import-telegram-history" || command.type === "import-telegram-folder-history") return channel;
     if (command.type === "set-telegram-sync") {
       const target = command.link === null ? null : parseTelegramTopicLink(command.link);
       if (command.link !== null && !target)
@@ -903,11 +991,42 @@ export class ChannelService {
                   ? previous.sinceSequence
                   : yield* channelSync(() => this.store.pageWithoutExtent(channel.id, undefined, 1).throughSequence),
                 ...(same && previous.agentPostsOff ? { agentPostsOff: true as const } : {}),
+                ...(same && previous.folder ? { folder: true as const } : {}),
               },
             }
           : rest;
       const result = yield* channelSync(() => this.store.update(next, {}, operationId));
       this.publish(channel.id);
+      return result;
+    }
+    if (command.type === "set-telegram-folder") {
+      const sync = channel.telegramSync;
+      if (!sync) return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramSyncOff")));
+      if (command.enabled) {
+        if (sync.folder) return channel;
+        const result = yield* channelSync(() =>
+          this.store.update({ ...channel, telegramSync: { ...sync, folder: true } }, {}, operationId),
+        );
+        this.publish(channel.id);
+        this.hooks.telegramFolderChanged?.(channel.id);
+        return result;
+      }
+      let result = channel;
+      for (const id of yield* channelSync(() => this.store.ids())) {
+        const other = id === channel.id ? channel : yield* channelSync(() => this.store.get(id));
+        const otherSync = other.telegramSync;
+        if (!otherSync?.folder || otherSync.chatId !== sync.chatId) continue;
+        const { folder: _folder, ...kept } = otherSync;
+        const updated = yield* channelSync(() =>
+          this.store.update(
+            { ...other, telegramSync: kept },
+            {},
+            id === channel.id ? operationId : `${operationId}:${id}`,
+          ),
+        );
+        this.publish(id);
+        if (id === channel.id) result = updated;
+      }
       return result;
     }
     if (command.type === "set-telegram-agent-posts") {

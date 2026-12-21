@@ -86,6 +86,12 @@ export const messages = {
   "channel.telegram.agentPosts": "エージェントの回答を Telegram に送信",
   "channel.telegram.agentPostsDescription":
     "オフの場合も、トピックのメッセージはこのチャンネルに届きますが、エージェントの回答は OpenBot に残ります。",
+  "channel.telegram.folder": "グループ全体を同期",
+  "channel.telegram.folderDescription":
+    "{chat} の新しいトピックは、このチャンネルのメンバーと設定で、このフォルダーのチャンネルになります。トピックを削除すると、そのチャンネルはアーカイブされます。新しいチャンネルではエージェントの返信はオフです。",
+  "channel.telegram.importFolder": "すべてのチャンネルで最新100件を読み込む",
+  "channel.telegram.folderImportStarted":
+    "すべてのトピックの最新メッセージを読み込んでいます。数分かかることがあります。",
   "channel.settings.browser": "ブラウザー",
   "channel.settings.browserEveryone": "すべてのメンバー",
   "channel.settings.browserNone": "なし",

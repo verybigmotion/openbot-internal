@@ -2,6 +2,8 @@ import {
   TELEGRAM_FILE_BYTES_LIMIT,
   TELEGRAM_HISTORY_PAGE_LIMIT,
   TELEGRAM_HISTORY_TEXT_LIMIT,
+  TELEGRAM_TOPIC_TITLE_LIMIT,
+  TELEGRAM_TOPICS_LIMIT,
   TELEGRAM_UPDATES_PATH,
   type TelegramCallFailure,
   type TelegramCallMethod,
@@ -74,6 +76,15 @@ const historyAnswerSchema = z.union([
     ok: z.literal(true),
     history: z.array(historyMessageSchema).max(TELEGRAM_HISTORY_PAGE_LIMIT),
     historyBefore: z.int().positive().optional(),
+  }),
+  z.object({ ok: z.literal(false), error_code: z.int(), description: z.string() }),
+]);
+const topicsAnswerSchema = z.union([
+  z.object({
+    ok: z.literal(true),
+    topics: z
+      .array(z.strictObject({ topicId: z.int().positive(), title: z.string().max(TELEGRAM_TOPIC_TITLE_LIMIT) }))
+      .max(TELEGRAM_TOPICS_LIMIT),
   }),
   z.object({ ok: z.literal(false), error_code: z.int(), description: z.string() }),
 ]);
@@ -153,24 +164,9 @@ export class TelegramBotApi {
   readonly topicHistory = Effect.fn("TelegramBotApi.topicHistory")(
     (botId: string, params: TelegramCallParams["getTopicHistory"]) =>
       Effect.gen({ self: this }, function* () {
-        const origin = this.#mtprotoOrigin;
-        if (!origin || !this.#tokens.has(botId)) return telegramFailure(501, "Not Implemented: history is off");
-        const answer = yield* Effect.tryPromise({
-          try: async (signal) => {
-            const response = await this.#fetch(`${origin}/history`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-OpenBot-MTProto-Secret": telegramMtprotoSecret(this.#webhookSecret, botId),
-              },
-              body: JSON.stringify({ botId, ...params }),
-              signal: AbortSignal.any([signal, AbortSignal.timeout(HISTORY_TIMEOUT_MILLISECONDS)]),
-            });
-            return historyAnswerSchema.safeParse(await response.json());
-          },
-          catch: () => new TelegramApiError({ message: "The MTProto history request failed." }),
-        }).pipe(Effect.catch(() => Effect.succeed(null)));
-        if (!answer) return UNAVAILABLE;
+        const body = yield* this.#mtproto(botId, "/history", params);
+        if (!body.ok) return body;
+        const answer = historyAnswerSchema.safeParse(body.value);
         if (!answer.success) return UNEXPECTED;
         if (!answer.data.ok) return telegramFailure(answer.data.error_code, answer.data.description);
         const result: TelegramCallResult = {
@@ -180,6 +176,47 @@ export class TelegramBotApi {
         return { ok: true as const, result };
       }),
   );
+
+  readonly forumTopics = Effect.fn("TelegramBotApi.forumTopics")(
+    (botId: string, params: TelegramCallParams["getForumTopics"]) =>
+      Effect.gen({ self: this }, function* () {
+        const body = yield* this.#mtproto(botId, "/topics", params);
+        if (!body.ok) return body;
+        const answer = topicsAnswerSchema.safeParse(body.value);
+        if (!answer.success) return UNEXPECTED;
+        if (!answer.data.ok) return telegramFailure(answer.data.error_code, answer.data.description);
+        const result: TelegramCallResult = { topics: answer.data.topics };
+        return { ok: true as const, result };
+      }),
+  );
+
+  #mtproto(
+    botId: string,
+    path: "/history" | "/topics",
+    params: TelegramCallParams["getTopicHistory"] | TelegramCallParams["getForumTopics"],
+  ) {
+    return Effect.gen({ self: this }, function* () {
+      const origin = this.#mtprotoOrigin;
+      if (!origin || !this.#tokens.has(botId)) return telegramFailure(501, "Not Implemented: history is off");
+      const text = yield* Effect.tryPromise({
+        try: async (signal) => {
+          const response = await this.#fetch(`${origin}${path}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-OpenBot-MTProto-Secret": telegramMtprotoSecret(this.#webhookSecret, botId),
+            },
+            body: JSON.stringify({ botId, ...params }),
+            signal: AbortSignal.any([signal, AbortSignal.timeout(HISTORY_TIMEOUT_MILLISECONDS)]),
+          });
+          return response.text();
+        },
+        catch: () => new TelegramApiError({ message: "The MTProto request failed." }),
+      }).pipe(Effect.catch(() => Effect.succeed(null)));
+      if (text === null) return UNAVAILABLE;
+      return { ok: true as const, value: parsedJson(text) };
+    });
+  }
 
   readonly download = Effect.fn("TelegramBotApi.download")((botId: string, filePath: string) =>
     Effect.gen({ self: this }, function* () {
@@ -278,6 +315,8 @@ export const runTelegramCall = Effect.fn("Telegram.runCall")(function* (telegram
     }
     case "getTopicHistory":
       return yield* telegram.bot.topicHistory(botId, call.params);
+    case "getForumTopics":
+      return yield* telegram.bot.forumTopics(botId, call.params);
     default:
       return reduced(yield* telegram.bot.call(botId, call.method, call.params), z.unknown(), () => ({}));
   }
@@ -291,4 +330,12 @@ function reduced<S extends z.ZodType>(
   if (!answer.ok) return answer;
   const parsed = schema.safeParse(answer.result);
   return parsed.success ? { ok: true, result: pick(parsed.data) } : UNEXPECTED;
+}
+
+function parsedJson(text: string) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }

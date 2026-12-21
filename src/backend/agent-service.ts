@@ -558,6 +558,8 @@ interface AgentServiceEvents {
 export interface ChannelTelegramPort {
   chat(chatId: string, topicId: number, channelId: string): { title: string } | "taken" | null;
   importHistory(channelId: string): Effect.Effect<void, ChannelOperationError>;
+  folderChanged(channelId: string): void;
+  importFolderHistory(channelId: string): void;
   changed(channelId: string): void;
 }
 
@@ -2133,6 +2135,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
               options.channelTelegram?.chat(chatId, topicId, channelId) ?? null,
             importTelegramHistory: (channelId: string) =>
               options.channelTelegram?.importHistory(channelId) ?? Effect.void,
+            telegramFolderChanged: (channelId: string) => options.channelTelegram?.folderChanged(channelId),
+            importTelegramFolderHistory: (channelId: string) => options.channelTelegram?.importFolderHistory(channelId),
           }
         : {}),
       memoriesChanged: (channelId) => this.#emit({ type: "channel-memories-changed", channelId }),

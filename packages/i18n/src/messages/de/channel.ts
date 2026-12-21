@@ -87,6 +87,12 @@ export const messages = {
   "channel.telegram.agentPosts": "Antworten der Agenten an Telegram senden",
   "channel.telegram.agentPostsDescription":
     "Wenn dies aus ist, kommen Nachrichten aus dem Thema weiter in diesen Kanal, aber Antworten der Agenten bleiben in OpenBot.",
+  "channel.telegram.folder": "Ganze Gruppe synchronisieren",
+  "channel.telegram.folderDescription":
+    "Neue Themen von {chat} werden zu Kanälen in diesem Ordner, mit den Mitgliedern und Einstellungen dieses Kanals. Ein gelöschtes Thema archiviert seinen Kanal. In neuen Kanälen bleiben Agentenantworten aus.",
+  "channel.telegram.importFolder": "Letzte 100 in allen Kanälen laden",
+  "channel.telegram.folderImportStarted":
+    "Die letzten Nachrichten aller Themen werden geladen. Das kann einige Minuten dauern.",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Alle Mitglieder",
   "channel.settings.browserNone": "Niemand",

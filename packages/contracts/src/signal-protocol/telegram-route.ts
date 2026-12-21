@@ -32,6 +32,15 @@ export const TELEGRAM_HISTORY_TEXT_LIMIT = 4_096;
 
 export const TELEGRAM_DELETED_MESSAGES_FIELD = "openbot_deleted_messages";
 
+export const TELEGRAM_TOPICS_LIMIT = 100;
+
+export const TELEGRAM_TOPIC_TITLE_LIMIT = 128;
+
+export interface TelegramForumTopic {
+  topicId: number;
+  title: string;
+}
+
 export interface TelegramHistoryMessage {
   messageId: number;
   date: number;
@@ -116,6 +125,10 @@ export interface TelegramCallParams {
     before_message_id?: number;
     limit: number;
   };
+  getForumTopics: {
+    chat_id: number;
+    topic_ids?: number[];
+  };
 }
 
 export type TelegramCallMethod = keyof TelegramCallParams;
@@ -131,6 +144,7 @@ export const TELEGRAM_CALL_METHODS = [
   "getFile",
   "sendDocument",
   "getTopicHistory",
+  "getForumTopics",
 ] as const satisfies readonly TelegramCallMethod[];
 
 export interface TelegramCallResult {
@@ -142,6 +156,7 @@ export interface TelegramCallResult {
   uploadToken?: string;
   history?: TelegramHistoryMessage[];
   historyBefore?: number;
+  topics?: TelegramForumTopic[];
 }
 
 export interface TelegramCallFailure {

@@ -132,7 +132,10 @@ import { MessagingOperationFailed, MessagingService } from "../backend/messaging
 import type { MessagingPostFailure } from "../backend/messaging/messaging-threads";
 import { SlackConnectFailed, toSlackConnectFailed } from "../backend/messaging/slack/slack-connect";
 import { slackDriver } from "../backend/messaging/slack/slack-driver";
-import { TelegramChannelSync } from "../backend/messaging/telegram/telegram-channel-sync";
+import {
+  TelegramChannelSync,
+  type TelegramChannelSyncFolders,
+} from "../backend/messaging/telegram/telegram-channel-sync";
 import { telegramDriver } from "../backend/messaging/telegram/telegram-driver";
 import { whatsAppDriver } from "../backend/messaging/whatsapp/whatsapp-driver";
 import { WhatsAppRuntime } from "../backend/messaging/whatsapp/whatsapp-runtime";
@@ -2778,6 +2781,8 @@ export async function createApplicationServices({
         channelTelegram.sync
           ? channelTelegram.sync.importHistory(channelId)
           : Effect.fail(channelFailure(new Error(sourceText("error.backend.channelTelegramChatNotConnected")))),
+      folderChanged: (channelId) => channelTelegram.sync?.folderChanged(channelId),
+      importFolderHistory: (channelId) => channelTelegram.sync?.importFolderHistory(channelId),
       changed: (channelId) => channelTelegram.sync?.channelChanged(channelId),
     },
     store,
@@ -3612,11 +3617,18 @@ export async function createApplicationServices({
         service.channels.editExternal(channelId, messageId, authorId, text),
       remove: (channelId, messageId) =>
         service.channels.deleteMessage({ channelId, messageId }, { memberId: null, deleteAny: true }),
+      createTopic: (input) => service.channels.createTelegramTopicChannel(input),
+      rename: (channelId, name) => service.channels.renameTelegramChannel(channelId, name),
+      archive: (channelId) => service.channels.archiveTelegramChannel(channelId),
     },
+    folders: telegramChannelFolders(sidebarLayout),
     telegram: () => messaging.telegramGateway(),
     chat: (chatId) => messaging.telegramChat(chatId),
     path: join(workspaceData, "openbot-telegram-channel-sync-v1.json"),
   });
+  channelTelegram.sync.start();
+  const telegramSync = channelTelegram.sync;
+  teardown.push(TEARDOWN_ORDER.messaging, "the Telegram channel sync", () => Effect.runPromise(telegramSync.stop()));
   messaging.setTelegramChannelSync((botId, chatId, update) =>
     channelTelegram.sync ? channelTelegram.sync.deliver(botId, chatId, update) : Effect.succeed(false),
   );
@@ -6043,4 +6055,21 @@ function browserAgentChat(store: AgentStore, threads: AgentThreadStore, threadId
   if (mainAgentId !== null) return { agentId: mainAgentId, sideThread: null };
   const thread = threads.taskForThread(threadId);
   return thread ? { agentId: thread.agentId, sideThread: { taskId: thread.taskId, title: thread.title } } : null;
+}
+
+function telegramChannelFolders(sidebarLayout: SidebarLayoutStore): TelegramChannelSyncFolders {
+  const sectionOf = (channelId: string) => {
+    const layout = sidebarLayout.getSnapshot();
+    const sectionId = layout.agentAssignments[channelId];
+    return sectionId && layout.sections.some((section) => section.id === sectionId) ? sectionId : null;
+  };
+  return {
+    sectionOf,
+    createSection: (channelId, name) =>
+      sidebarLayout
+        .mutate({ type: "create", name, agentId: channelId }, new Set([channelId]))
+        .pipe(Effect.map(() => sectionOf(channelId))),
+    assign: (channelId, sectionId) =>
+      sidebarLayout.mutate({ type: "assign", agentId: channelId, sectionId }, new Set([channelId])),
+  };
 }

@@ -82,6 +82,11 @@ export const messages = {
   "channel.telegram.disconnect": "取消关联",
   "channel.telegram.agentPosts": "将智能体的回答发到 Telegram",
   "channel.telegram.agentPostsDescription": "关闭后，话题中的消息仍会进入此频道，但智能体的回答只留在 OpenBot 中。",
+  "channel.telegram.folder": "同步整个群组",
+  "channel.telegram.folderDescription":
+    "{chat} 的新话题会成为此文件夹中的频道，并使用此频道的成员和设置。删除话题会归档其频道。新频道中的智能体回复保持关闭。",
+  "channel.telegram.importFolder": "在所有频道加载最近 100 条",
+  "channel.telegram.folderImportStarted": "正在加载所有话题的最新消息。这可能需要几分钟。",
   "channel.settings.browser": "浏览器",
   "channel.settings.browserEveryone": "所有成员",
   "channel.settings.browserNone": "无人",

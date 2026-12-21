@@ -12,6 +12,10 @@ const TEXT_LIMIT = 4_096;
 const WINDOW = 200;
 const SCAN_WINDOWS = 40;
 const PROBE_WINDOWS = 100;
+const TOPIC_WINDOWS = 25;
+const TOPICS_LIMIT = 100;
+const TOPIC_TITLE_LIMIT = 128;
+const GENERAL_TOPIC_ID = 1;
 const BODY_BYTES = 4_096;
 
 const config = readConfig(process.env);
@@ -165,16 +169,28 @@ async function window(bot, channel, highest) {
   const answer = await bot.client.invoke(new Api.channels.GetMessages({ channel, id }));
   const users = new Map(answer.users.map((user) => [user.id.toString(), user]));
   const chats = new Map(answer.chats.map((chat) => [chat.id.toString(), chat]));
-  return { lowest, messages: answer.messages.filter((message) => message instanceof Api.Message), users, chats };
+  return {
+    lowest,
+    messages: answer.messages.filter((message) => message instanceof Api.Message),
+    service: answer.messages.filter((message) => message instanceof Api.MessageService),
+    users,
+    chats,
+  };
 }
 
 async function latestId(bot, channel, channelId, topicId, hint) {
   let top = Math.max(latest.get(`${bot.botId}:${channelId}`) ?? 0, hint ?? 0, topicId);
+  let step = WINDOW;
   for (let probe = 0; probe < PROBE_WINDOWS; probe += 1) {
-    const ahead = await window(bot, channel, top + WINDOW);
-    const found = ahead.messages.map((message) => message.id);
-    if (!found.length) break;
-    top = Math.max(top, ...found);
+    const ahead = await window(bot, channel, top + step);
+    const found = [...ahead.messages, ...ahead.service].map((message) => message.id);
+    if (found.length) {
+      top = Math.max(top, ...found);
+      step *= 2;
+      continue;
+    }
+    if (step === WINDOW) break;
+    step = WINDOW;
   }
   rememberLatest(bot.botId, channelId, top);
   return top;
@@ -256,6 +272,70 @@ async function history(request) {
   return { history: found, ...(cursor >= topicId ? { historyBefore: cursor + 1 } : {}) };
 }
 
+async function messagesById(bot, channel, ids) {
+  const answer = await bot.client.invoke(
+    new Api.channels.GetMessages({ channel, id: ids.map((id) => new Api.InputMessageID({ id })) }),
+  );
+  return answer.messages.filter((message) => !(message instanceof Api.MessageEmpty));
+}
+
+function topicTitle(message) {
+  const action = message?.action;
+  if (action instanceof Api.MessageActionTopicCreate || action instanceof Api.MessageActionTopicEdit)
+    return typeof action.title === "string" ? action.title.slice(0, TOPIC_TITLE_LIMIT) : null;
+  return null;
+}
+
+async function titlesOf(bot, channel, ids) {
+  const titles = new Map();
+  for (let start = 0; start < ids.length; start += WINDOW) {
+    for (const message of await messagesById(bot, channel, ids.slice(start, start + WINDOW))) {
+      const title = topicTitle(message);
+      titles.set(message.id, title ?? "");
+    }
+  }
+  return titles;
+}
+
+async function topics(request) {
+  const bot = bots.get(String(request.botId));
+  if (!bot) throw failure(403, "Forbidden: unknown bot");
+  const channelId = channelIdOf(request.chat_id);
+  if (!channelId) throw failure(400, "Bad Request: a forum supergroup is required");
+  const channel = await inputChannel(bot, channelId);
+  if (Array.isArray(request.topic_ids)) {
+    const asked = request.topic_ids.filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, TOPICS_LIMIT);
+    const existing = await titlesOf(
+      bot,
+      channel,
+      asked.filter((id) => id !== GENERAL_TOPIC_ID),
+    );
+    return {
+      topics: asked
+        .filter((id) => id === GENERAL_TOPIC_ID || existing.has(id))
+        .map((id) => ({ topicId: id, title: existing.get(id) ?? "" })),
+    };
+  }
+  const seen = new Map([[GENERAL_TOPIC_ID, ""]]);
+  let cursor = await latestId(bot, channel, channelId, GENERAL_TOPIC_ID, 0);
+  for (let scanned = 0; scanned < TOPIC_WINDOWS && cursor >= 1; scanned += 1) {
+    const page = await window(bot, channel, cursor);
+    for (const message of [...page.messages, ...page.service].sort((left, right) => right.id - left.id)) {
+      const topicId = message.action instanceof Api.MessageActionTopicCreate ? message.id : topicOf(message, 0);
+      if (!seen.has(topicId)) {
+        if (seen.size >= TOPICS_LIMIT) continue;
+        seen.set(topicId, "");
+      }
+      const title = topicTitle(message);
+      if (title && !seen.get(topicId)) seen.set(topicId, title);
+    }
+    cursor = page.lowest - 1;
+  }
+  const untitled = [...seen].filter(([id, title]) => id !== GENERAL_TOPIC_ID && !title).map(([id]) => id);
+  for (const [id, title] of await titlesOf(bot, channel, untitled)) if (title) seen.set(id, title);
+  return { topics: [...seen].map(([topicId, title]) => ({ topicId, title })) };
+}
+
 function failure(code, description) {
   return Object.assign(new Error(description), { code, description });
 }
@@ -286,12 +366,13 @@ function reply(response, status, value) {
 
 const server = createServer(async (request, response) => {
   if (request.method === "GET" && request.url === "/health") return reply(response, 200, { ok: bots.size > 0 });
-  if (request.method !== "POST" || request.url !== "/history") return reply(response, 404, { ok: false });
+  if (request.method !== "POST" || (request.url !== "/history" && request.url !== "/topics"))
+    return reply(response, 404, { ok: false });
   try {
     const body = await readBody(request);
     if (!sameSecret(request.headers["x-openbot-mtproto-secret"], secret("telegram-mtproto", String(body.botId))))
       return reply(response, 401, { ok: false, error_code: 401, description: "Unauthorized" });
-    reply(response, 200, { ok: true, ...(await history(body)) });
+    reply(response, 200, { ok: true, ...(await (request.url === "/topics" ? topics(body) : history(body))) });
   } catch (error) {
     reply(response, 200, failureAnswer(error));
   }

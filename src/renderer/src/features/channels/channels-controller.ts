@@ -747,6 +747,19 @@ export function createChannelsController(env: ChannelsEnvironment) {
                 operationId: crypto.randomUUID(),
                 enabled,
               }),
+            onFolder: (enabled: boolean) =>
+              command({
+                type: "set-telegram-folder",
+                channelId: channel.id,
+                operationId: crypto.randomUUID(),
+                enabled,
+              }),
+            onImportFolder: () =>
+              command({
+                type: "import-telegram-folder-history",
+                channelId: channel.id,
+                operationId: crypto.randomUUID(),
+              }),
           }
         : undefined,
     isolationSupported: () => supported() && env.isolationSupported(),

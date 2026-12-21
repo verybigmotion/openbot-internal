@@ -5,19 +5,21 @@ import {
   type Channel,
   type ChannelMessage,
   type ChannelTask,
+  type ChannelTelegramSync,
 } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import {
   TELEGRAM_DELETED_MESSAGES_FIELD,
   TELEGRAM_HISTORY_PAGE_LIMIT,
   TELEGRAM_TEXT_LIMIT,
+  TELEGRAM_TOPICS_LIMIT,
   type TelegramCallParams,
   type TelegramCallResult,
   type TelegramHistoryMessage,
 } from "@openbot/contracts/signal-protocol/telegram-route";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
-import { Effect, Schema, Semaphore } from "effect";
+import { Effect, Fiber, Schedule, Schema, Semaphore } from "effect";
 import { writeJsonFileAtomically } from "../../atomic-json-file";
 import { type ChannelOperationError, channelFailure } from "../../channel-effects";
 import type { ChannelExternalMessage } from "../../channel-service";
@@ -33,6 +35,9 @@ const OUTBOUND_ENTRIES = 1_000;
 const RATE_LIMIT_RETRIES = 3;
 const RATE_LIMIT_WAIT_LIMIT_S = 60;
 const GENERAL_TOPIC_ID = 1;
+const GENERAL_TOPIC_NAME = "General";
+const TOPIC_NAME_LIMIT = 80;
+const TOPIC_CHECK_INTERVAL = "1 hour";
 
 const Outbound = Schema.Struct({ ids: Schema.Array(Schema.Number), hash: Schema.String });
 type Outbound = typeof Outbound.Type;
@@ -66,12 +71,27 @@ export interface TelegramChannelSyncChannels {
     text: string,
   ): Effect.Effect<void, ChannelOperationError>;
   remove(channelId: string, messageId: string): Effect.Effect<void, unknown>;
+  createTopic(input: {
+    channelId: string;
+    template: Channel;
+    name: string;
+    sync: ChannelTelegramSync;
+  }): Effect.Effect<Channel, ChannelOperationError>;
+  rename(channelId: string, name: string): Effect.Effect<unknown, ChannelOperationError>;
+  archive(channelId: string): Effect.Effect<unknown, ChannelOperationError>;
+}
+
+export interface TelegramChannelSyncFolders {
+  sectionOf(channelId: string): string | null;
+  createSection(channelId: string, name: string): Effect.Effect<string | null, unknown>;
+  assign(channelId: string, sectionId: string): Effect.Effect<unknown, unknown>;
 }
 
 export interface TelegramChannelSyncOptions {
   channels: TelegramChannelSyncChannels;
   telegram(): TelegramGateway | null;
   chat(chatId: string): { botId: string; botUsername: string; title: string } | null;
+  folders?: TelegramChannelSyncFolders;
   path: string | null;
 }
 
@@ -85,6 +105,13 @@ interface InboundMessage {
   date: number;
   edited: boolean;
   addressesBot: boolean;
+  topicTitle: string | null;
+}
+
+interface TopicEvent {
+  topicId: number;
+  title: string;
+  created: boolean;
 }
 
 export class TelegramChannelSync {
@@ -93,6 +120,7 @@ export class TelegramChannelSync {
   readonly #lock = Semaphore.makeUnsafe(1);
   readonly #writes = Semaphore.makeUnsafe(1);
   readonly #pending = new Set<string>();
+  #checker: Fiber.Fiber<unknown, unknown> | null = null;
 
   constructor(options: TelegramChannelSyncOptions) {
     this.#options = options;
@@ -123,10 +151,28 @@ export class TelegramChannelSync {
     const deleted = deletedMessageIds(update, chatId);
     if (deleted) {
       yield* this.#lock.withPermit(this.#removeDeleted(chatId, deleted));
+      yield* this.#archiveTopics(chatId, new Set(deleted));
+      return true;
+    }
+    const topic = topicEvent(update, chatId);
+    if (topic && this.#template(chatId)) {
+      yield* this.#lock
+        .withPermit(this.#topicChanged(chatId, topic))
+        .pipe(Effect.catch((error) => Effect.sync(() => logger.warn("A Telegram topic change failed.", { error }))));
       return true;
     }
     const inbound = inboundMessage(update, chatId, botId, this.#options.chat(chatId)?.botUsername ?? "");
     if (!inbound) return false;
+    if (!this.#syncedChannel(chatId, inbound.topicId) && this.#template(chatId)) {
+      const title = inbound.topicTitle ?? (yield* this.#topicTitle(chatId, inbound.topicId));
+      yield* this.#lock
+        .withPermit(this.#ensureTopicChannel(chatId, inbound.topicId, title))
+        .pipe(
+          Effect.catch((error) =>
+            Effect.sync(() => logger.warn("A channel for a Telegram topic could not be made.", { error })),
+          ),
+        );
+    }
     const channel = this.#syncedChannel(chatId, inbound.topicId);
     if (!channel) return false;
     yield* this.#lock.withPermit(
@@ -204,11 +250,189 @@ export class TelegramChannelSync {
             date: message.date,
             edited: false,
             addressesBot: false,
+            topicTitle: null,
             quiet: true,
           }),
         { discard: true },
       ),
     );
+  });
+
+  folderChanged(channelId: string): void {
+    const chatId = this.#options.channels.get(channelId)?.telegramSync?.chatId;
+    if (chatId) this.#background(this.#discover(chatId), "The Telegram topics could not be loaded.");
+  }
+
+  importFolderHistory(channelId: string): void {
+    const chatId = this.#options.channels.get(channelId)?.telegramSync?.chatId;
+    if (!chatId) return;
+    this.#background(
+      Effect.forEach(
+        this.#folderChannels(chatId),
+        (channel) =>
+          this.importHistory(channel.id).pipe(
+            Effect.catch((error) =>
+              Effect.sync(() => logger.warn("A Telegram topic history could not be loaded.", { error })),
+            ),
+          ),
+        { discard: true },
+      ),
+      "The Telegram folder history could not be loaded.",
+    );
+  }
+
+  start(): void {
+    if (this.#checker) return;
+    this.#checker = Effect.runFork(
+      this.#checkTopics().pipe(
+        Effect.catch((error) => Effect.sync(() => logger.warn("The Telegram topics could not be checked.", { error }))),
+        Effect.repeat(Schedule.spaced(TOPIC_CHECK_INTERVAL)),
+      ),
+    );
+  }
+
+  stop(): Effect.Effect<void> {
+    const checker = this.#checker;
+    this.#checker = null;
+    return checker ? Fiber.interrupt(checker).pipe(Effect.asVoid) : Effect.void;
+  }
+
+  #background(effect: Effect.Effect<unknown, unknown>, message: string): void {
+    Effect.runFork(effect.pipe(Effect.catch((error) => Effect.sync(() => logger.warn(message, { error })))));
+  }
+
+  #folderChannels(chatId: string): Channel[] {
+    return this.#options.channels
+      .list()
+      .filter((channel) => !channel.archived && channel.telegramSync?.chatId === chatId && channel.telegramSync.folder);
+  }
+
+  #template(chatId: string): Channel | null {
+    return this.#folderChannels(chatId).sort((left, right) => left.createdAt.localeCompare(right.createdAt))[0] ?? null;
+  }
+
+  readonly #discover = Effect.fn("TelegramChannelSync.discover")(function* (this: TelegramChannelSync, chatId: string) {
+    const template = this.#template(chatId);
+    const chat = this.#options.chat(chatId);
+    const telegram = this.#options.telegram();
+    const folders = this.#options.folders;
+    if (!template || !chat || !telegram?.available()) return;
+    if (folders && !folders.sectionOf(template.id))
+      yield* folders
+        .createSection(template.id, template.telegramSync?.chatTitle || chat.title)
+        .pipe(Effect.catch(() => Effect.succeed(null)));
+    const answer = yield* telegram.call(chat.botId, "getForumTopics", { chat_id: Number(chatId) });
+    const created: string[] = [];
+    for (const topic of answer.topics ?? []) {
+      const channel = yield* this.#lock.withPermit(this.#ensureTopicChannel(chatId, topic.topicId, topic.title));
+      if (channel) created.push(channel.id);
+    }
+    for (const channelId of created)
+      yield* this.importHistory(channelId).pipe(
+        Effect.catch((error) =>
+          Effect.sync(() => logger.warn("A Telegram topic history could not be loaded.", { error })),
+        ),
+      );
+  });
+
+  readonly #ensureTopicChannel = Effect.fn("TelegramChannelSync.ensureTopicChannel")(function* (
+    this: TelegramChannelSync,
+    chatId: string,
+    topicId: number,
+    title: string,
+  ) {
+    if (this.#syncedChannel(chatId, topicId)) return null;
+    const template = this.#template(chatId);
+    const sync = template?.telegramSync;
+    if (!template || !sync) return null;
+    const channel = yield* this.#options.channels.createTopic({
+      channelId: randomUUID(),
+      template,
+      name: topicName(title, topicId),
+      sync: { chatId, topicId, chatTitle: sync.chatTitle, sinceSequence: 0, agentPostsOff: true, folder: true },
+    });
+    const sectionId = this.#options.folders?.sectionOf(template.id) ?? null;
+    if (sectionId && this.#options.folders)
+      yield* this.#options.folders.assign(channel.id, sectionId).pipe(Effect.catch(() => Effect.void));
+    return channel;
+  });
+
+  readonly #topicChanged = Effect.fn("TelegramChannelSync.topicChanged")(function* (
+    this: TelegramChannelSync,
+    chatId: string,
+    topic: TopicEvent,
+  ) {
+    if (topic.created) {
+      yield* this.#ensureTopicChannel(chatId, topic.topicId, topic.title);
+      return;
+    }
+    const channel = this.#syncedChannel(chatId, topic.topicId);
+    if (channel?.telegramSync?.folder)
+      yield* this.#options.channels.rename(channel.id, topicName(topic.title, topic.topicId));
+  });
+
+  readonly #topicTitle = Effect.fn("TelegramChannelSync.topicTitle")(function* (
+    this: TelegramChannelSync,
+    chatId: string,
+    topicId: number,
+  ) {
+    const chat = this.#options.chat(chatId);
+    const telegram = this.#options.telegram();
+    if (topicId === GENERAL_TOPIC_ID || !chat || !telegram?.available()) return "";
+    const answer = yield* telegram
+      .call(chat.botId, "getForumTopics", { chat_id: Number(chatId), topic_ids: [topicId] })
+      .pipe(Effect.catch(() => Effect.succeed(null)));
+    return answer?.topics?.find((topic) => topic.topicId === topicId)?.title ?? "";
+  });
+
+  readonly #archiveTopics = Effect.fn("TelegramChannelSync.archiveTopics")(function* (
+    this: TelegramChannelSync,
+    chatId: string,
+    removed: ReadonlySet<number>,
+  ) {
+    for (const channel of this.#folderChannels(chatId)) {
+      const topicId = channel.telegramSync?.topicId ?? GENERAL_TOPIC_ID;
+      if (topicId === GENERAL_TOPIC_ID || !removed.has(topicId)) continue;
+      yield* this.#options.channels
+        .archive(channel.id)
+        .pipe(
+          Effect.catch((error) =>
+            Effect.sync(() => logger.warn("The channel of a deleted Telegram topic was not archived.", { error })),
+          ),
+        );
+    }
+  });
+
+  readonly #checkTopics = Effect.fn("TelegramChannelSync.checkTopics")(function* (this: TelegramChannelSync) {
+    const telegram = this.#options.telegram();
+    if (!telegram?.available()) return;
+    const chatIds = new Set(
+      this.#options.channels
+        .list()
+        .flatMap((channel) => (!channel.archived && channel.telegramSync?.folder ? [channel.telegramSync.chatId] : [])),
+    );
+    for (const chatId of chatIds) {
+      const chat = this.#options.chat(chatId);
+      if (!chat) continue;
+      const topicIds = [
+        ...new Set(
+          this.#folderChannels(chatId)
+            .map((channel) => channel.telegramSync?.topicId ?? GENERAL_TOPIC_ID)
+            .filter((topicId) => topicId !== GENERAL_TOPIC_ID),
+        ),
+      ];
+      const missing = new Set<number>();
+      for (let start = 0; start < topicIds.length; start += TELEGRAM_TOPICS_LIMIT) {
+        const asked = topicIds.slice(start, start + TELEGRAM_TOPICS_LIMIT);
+        const answer = yield* telegram
+          .call(chat.botId, "getForumTopics", { chat_id: Number(chatId), topic_ids: asked })
+          .pipe(Effect.catch(() => Effect.succeed(null)));
+        if (!answer?.topics) continue;
+        const found = new Set(answer.topics.map((topic) => topic.topicId));
+        for (const topicId of asked) if (!found.has(topicId)) missing.add(topicId);
+      }
+      if (missing.size) yield* this.#archiveTopics(chatId, missing);
+    }
   });
 
   #syncedChannel(chatId: string, topicId: number): Channel | null {
@@ -555,7 +779,29 @@ function inboundMessage(
     date: isNumber(message.edit_date) ? message.edit_date : message.date,
     edited,
     addressesBot: repliesToBot || mentionsBot(text, botUsername),
+    topicTitle:
+      reply && isDynamicRecord(reply.forum_topic_created) && isString(reply.forum_topic_created.name)
+        ? reply.forum_topic_created.name
+        : null,
   };
+}
+
+function topicEvent(update: DynamicRecord, chatId: string): TopicEvent | null {
+  const message = update.message;
+  if (!isDynamicRecord(message) || !isDynamicRecord(message.chat) || String(message.chat.id) !== chatId) return null;
+  const topicId = isNumber(message.message_thread_id) ? message.message_thread_id : message.message_id;
+  if (!isNumber(topicId)) return null;
+  const created = message.forum_topic_created;
+  if (isDynamicRecord(created) && isString(created.name)) return { topicId, title: created.name, created: true };
+  const edited = message.forum_topic_edited;
+  if (isDynamicRecord(edited) && isString(edited.name)) return { topicId, title: edited.name, created: false };
+  return null;
+}
+
+function topicName(title: string, topicId: number): string {
+  const name = title.trim().slice(0, TOPIC_NAME_LIMIT).trim();
+  if (name) return name;
+  return topicId === GENERAL_TOPIC_ID ? GENERAL_TOPIC_NAME : `#${topicId}`;
 }
 
 function mentionsBot(text: string, botUsername: string): boolean {

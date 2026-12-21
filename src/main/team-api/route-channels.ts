@@ -147,7 +147,9 @@ export async function routeChannels(
   if (
     input.type === "set-telegram-sync" ||
     input.type === "import-telegram-history" ||
-    input.type === "set-telegram-agent-posts"
+    input.type === "set-telegram-agent-posts" ||
+    input.type === "set-telegram-folder" ||
+    input.type === "import-telegram-folder-history"
   ) {
     if (!capabilities.has(CHANNEL_TELEGRAM_SYNC_CAPABILITY))
       throw new HttpError(400, sourceText("error.team.channelsUnsupported"));
@@ -488,7 +490,9 @@ function requireChatForTaskAgents(
     input.type === "set-reply-mode" ||
     input.type === "set-telegram-sync" ||
     input.type === "import-telegram-history" ||
-    input.type === "set-telegram-agent-posts"
+    input.type === "set-telegram-agent-posts" ||
+    input.type === "set-telegram-folder" ||
+    input.type === "import-telegram-folder-history"
   )
     agentIds.push(...channels.store.get(input.channelId).members.map((member) => member.agentId));
   if (input.type === "retry-now" || input.type === "pause-retry")

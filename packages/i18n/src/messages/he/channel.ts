@@ -85,6 +85,11 @@ export const messages = {
   "channel.telegram.agentPosts": "שליחת תשובות הסוכנים ל-Telegram",
   "channel.telegram.agentPostsDescription":
     "כשהאפשרות כבויה, הודעות מהנושא עדיין מגיעות לערוץ הזה, אבל תשובות הסוכנים נשארות ב-OpenBot.",
+  "channel.telegram.folder": "סנכרון הקבוצה כולה",
+  "channel.telegram.folderDescription":
+    "נושאים חדשים ב-{chat} הופכים לערוצים בתיקייה הזו, עם החברים וההגדרות של הערוץ הזה. מחיקת נושא מעבירה את הערוץ שלו לארכיון. בערוצים חדשים תשובות הסוכנים כבויות.",
+  "channel.telegram.importFolder": "טעינת 100 האחרונות בכל הערוצים",
+  "channel.telegram.folderImportStarted": "ההודעות האחרונות של כל הנושאים נטענות. זה יכול לקחת כמה דקות.",
   "channel.settings.browser": "דפדפן",
   "channel.settings.browserEveryone": "כל החברים",
   "channel.settings.browserNone": "אף אחד",

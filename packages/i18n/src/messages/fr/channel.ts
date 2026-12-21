@@ -88,6 +88,12 @@ export const messages = {
   "channel.telegram.agentPosts": "Envoyer les réponses des agents à Telegram",
   "channel.telegram.agentPostsDescription":
     "Si cette option est désactivée, les messages du sujet arrivent toujours dans ce canal, mais les réponses des agents restent dans OpenBot.",
+  "channel.telegram.folder": "Synchroniser tout le groupe",
+  "channel.telegram.folderDescription":
+    "Les nouveaux sujets de {chat} deviennent des canaux de ce dossier, avec les membres et réglages de ce canal. Un sujet supprimé archive son canal. Les réponses des agents restent désactivées dans les nouveaux canaux.",
+  "channel.telegram.importFolder": "Charger les 100 derniers dans tous les canaux",
+  "channel.telegram.folderImportStarted":
+    "Les derniers messages de tous les sujets se chargent. Cela peut prendre quelques minutes.",
   "channel.settings.browser": "Navigateur",
   "channel.settings.browserEveryone": "Tous les membres",
   "channel.settings.browserNone": "Personne",

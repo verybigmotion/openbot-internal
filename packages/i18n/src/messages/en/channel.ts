@@ -86,6 +86,11 @@ export const messages = defineMessages("channel", {
   "channel.telegram.agentPosts": "Send agent answers to Telegram",
   "channel.telegram.agentPostsDescription":
     "When this is off, messages from the topic still come to this channel, but agent answers stay in OpenBot.",
+  "channel.telegram.folder": "Sync the whole group",
+  "channel.telegram.folderDescription":
+    "New topics of {chat} become channels in this folder, with the members and settings of this channel. A deleted topic archives its channel. Agent answers stay off in new channels.",
+  "channel.telegram.importFolder": "Load last 100 in all channels",
+  "channel.telegram.folderImportStarted": "The last messages of all topics are loading. This can take some minutes.",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Every member",
   "channel.settings.browserNone": "No one",

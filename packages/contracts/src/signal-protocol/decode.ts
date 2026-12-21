@@ -22,8 +22,11 @@ import {
   TELEGRAM_CHAT_ID_PATTERN,
   TELEGRAM_HISTORY_PAGE_LIMIT,
   TELEGRAM_HISTORY_TEXT_LIMIT,
+  TELEGRAM_TOPIC_TITLE_LIMIT,
+  TELEGRAM_TOPICS_LIMIT,
   TELEGRAM_UPDATE_BYTES_LIMIT,
   type TelegramCallResult,
+  type TelegramForumTopic,
   type TelegramHistoryMessage,
 } from "./telegram-route";
 import type { RemoteClientRole } from "./ticket";
@@ -341,7 +344,18 @@ function telegramResult(value: unknown): TelegramCallResult {
     ...(value.uploadToken === undefined ? {} : { uploadToken: identifier(value.uploadToken) }),
     ...(value.history === undefined ? {} : { history: telegramHistory(value.history) }),
     ...(value.historyBefore === undefined ? {} : { historyBefore: retryNumber(value.historyBefore) }),
+    ...(value.topics === undefined ? {} : { topics: telegramTopics(value.topics) }),
   };
+}
+
+function telegramTopics(value: unknown): TelegramForumTopic[] {
+  if (!Array.isArray(value) || value.length > TELEGRAM_TOPICS_LIMIT) invalid();
+  return value.map((topic) => {
+    if (!isDynamicRecord(topic)) invalid();
+    const title = text(topic.title);
+    if (title.length > TELEGRAM_TOPIC_TITLE_LIMIT) invalid();
+    return { topicId: timestamp(topic.topicId), title };
+  });
 }
 
 function telegramHistory(value: unknown): TelegramHistoryMessage[] {

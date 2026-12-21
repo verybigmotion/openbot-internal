@@ -648,6 +648,8 @@ interface ChannelTelegramSyncSettings {
   onLink(link: string | null): Promise<boolean>;
   onImport(): Promise<boolean>;
   onAgentPosts(enabled: boolean): Promise<boolean>;
+  onFolder(enabled: boolean): Promise<boolean>;
+  onImportFolder(): Promise<boolean>;
 }
 
 function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings; pending: boolean }) {
@@ -655,6 +657,15 @@ function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings
   const [link, setLink] = createSignal("");
   const [imported, setImported] = createSignal(false);
   const [importing, setImporting] = createSignal(false);
+  const [folderImport, setFolderImport] = createSignal(false);
+  async function importFolder(): Promise<void> {
+    setImporting(true);
+    try {
+      setFolderImport(await props.settings.onImportFolder());
+    } finally {
+      setImporting(false);
+    }
+  }
   async function importHistory(): Promise<void> {
     setImporting(true);
     try {
@@ -703,6 +714,18 @@ function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings
             label={t("channel.telegram.agentPosts")}
             description={t("channel.telegram.agentPostsDescription")}
           />
+          <SwitchField
+            checked={Boolean(sync().folder)}
+            disabled={props.pending}
+            onChange={(enabled) => {
+              if (enabled !== Boolean(sync().folder)) void props.settings.onFolder(enabled);
+            }}
+            label={t("channel.telegram.folder")}
+            description={t("channel.telegram.folderDescription", { chat: sync().chatTitle })}
+          />
+          <Show when={folderImport()}>
+            <span class="ui-field-limit">{t("channel.telegram.folderImportStarted")}</span>
+          </Show>
           <ItemActions>
             <Button
               size="sm"
@@ -712,6 +735,16 @@ function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings
             >
               {t("channel.telegram.import")}
             </Button>
+            <Show when={sync().folder}>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={props.pending || importing()}
+                onClick={() => void importFolder()}
+              >
+                {t("channel.telegram.importFolder")}
+              </Button>
+            </Show>
             <Button size="sm" variant="ghost" disabled={props.pending} onClick={() => void props.settings.onLink(null)}>
               {t("channel.telegram.disconnect")}
             </Button>

@@ -87,6 +87,11 @@ export const messages = {
   "channel.telegram.agentPosts": "에이전트 답변을 Telegram으로 보내기",
   "channel.telegram.agentPostsDescription":
     "끄면 주제의 메시지는 계속 이 채널로 오지만, 에이전트 답변은 OpenBot에만 남습니다.",
+  "channel.telegram.folder": "그룹 전체 동기화",
+  "channel.telegram.folderDescription":
+    "{chat}의 새 주제는 이 채널의 멤버와 설정으로 이 폴더의 채널이 됩니다. 주제를 삭제하면 그 채널은 보관됩니다. 새 채널에서는 에이전트 답변이 꺼져 있습니다.",
+  "channel.telegram.importFolder": "모든 채널에서 최근 100개 불러오기",
+  "channel.telegram.folderImportStarted": "모든 주제의 최근 메시지를 불러오는 중입니다. 몇 분 걸릴 수 있습니다.",
   "channel.settings.browser": "브라우저",
   "channel.settings.browserEveryone": "모든 멤버",
   "channel.settings.browserNone": "없음",

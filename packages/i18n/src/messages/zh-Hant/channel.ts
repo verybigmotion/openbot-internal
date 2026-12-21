@@ -83,6 +83,11 @@ export const messages = {
   "channel.telegram.disconnect": "取消關聯",
   "channel.telegram.agentPosts": "將智慧體的回答發到 Telegram",
   "channel.telegram.agentPostsDescription": "關閉後，話題中的訊息仍會進入此頻道，但智慧體的回答只留在 OpenBot 中。",
+  "channel.telegram.folder": "同步整個群組",
+  "channel.telegram.folderDescription":
+    "{chat} 的新話題會成為此資料夾中的頻道，並使用此頻道的成員和設定。刪除話題會歸檔其頻道。新頻道中的智慧體回覆保持關閉。",
+  "channel.telegram.importFolder": "在所有頻道載入最近 100 條",
+  "channel.telegram.folderImportStarted": "正在載入所有話題的最新訊息。這可能需要幾分鐘。",
   "channel.settings.browser": "瀏覽器",
   "channel.settings.browserEveryone": "所有成員",
   "channel.settings.browserNone": "無人",

@@ -92,6 +92,11 @@ export const messages = {
   "channel.telegram.agentPosts": "إرسال ردود الوكلاء إلى Telegram",
   "channel.telegram.agentPostsDescription":
     "عند إيقاف هذا الخيار، تظل رسائل الموضوع تصل إلى هذه القناة، لكن ردود الوكلاء تبقى في OpenBot.",
+  "channel.telegram.folder": "مزامنة المجموعة كلها",
+  "channel.telegram.folderDescription":
+    "تصبح الموضوعات الجديدة في {chat} قنوات في هذا المجلد، بأعضاء هذه القناة وإعداداتها. حذف موضوع يؤرشف قناته. تبقى ردود الوكلاء متوقفة في القنوات الجديدة.",
+  "channel.telegram.importFolder": "تحميل آخر 100 في كل القنوات",
+  "channel.telegram.folderImportStarted": "يجري تحميل آخر رسائل كل الموضوعات. قد يستغرق ذلك بضع دقائق.",
   "channel.settings.browser": "المتصفح",
   "channel.settings.browserEveryone": "كل الأعضاء",
   "channel.settings.browserNone": "لا أحد",

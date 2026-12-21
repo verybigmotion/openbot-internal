@@ -88,6 +88,11 @@ export const messages = {
   "channel.telegram.agentPosts": "Ajan yanıtlarını Telegram'a gönder",
   "channel.telegram.agentPostsDescription":
     "Kapalıyken konudaki mesajlar yine bu kanala gelir, ancak ajan yanıtları OpenBot'ta kalır.",
+  "channel.telegram.folder": "Tüm grubu eşitle",
+  "channel.telegram.folderDescription":
+    "{chat} grubunun yeni konuları, bu kanalın üyeleri ve ayarlarıyla bu klasörde kanal olur. Silinen bir konu kanalını arşivler. Yeni kanallarda ajan yanıtları kapalı kalır.",
+  "channel.telegram.importFolder": "Tüm kanallarda son 100'ü yükle",
+  "channel.telegram.folderImportStarted": "Tüm konuların son mesajları yükleniyor. Bu birkaç dakika sürebilir.",
   "channel.settings.browser": "Tarayıcı",
   "channel.settings.browserEveryone": "Tüm üyeler",
   "channel.settings.browserNone": "Hiç kimse",

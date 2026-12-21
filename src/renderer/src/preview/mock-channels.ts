@@ -126,6 +126,10 @@ export function createMockChannels(
         if (target) channel.telegramSync = { ...target, chatTitle: "Preview group", sinceSequence: 0 };
         else delete channel.telegramSync;
       }
+      if (input.type === "set-telegram-folder" && channel.telegramSync) {
+        const { folder: _, ...sync } = channel.telegramSync;
+        channel.telegramSync = input.enabled ? { ...sync, folder: true } : sync;
+      }
       if (input.type === "set-telegram-agent-posts" && channel.telegramSync) {
         const { agentPostsOff: _, ...sync } = channel.telegramSync;
         channel.telegramSync = input.enabled ? sync : { ...sync, agentPostsOff: true };

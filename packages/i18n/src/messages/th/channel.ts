@@ -82,6 +82,11 @@ export const messages = {
   "channel.telegram.disconnect": "เลิกเชื่อม",
   "channel.telegram.agentPosts": "ส่งคำตอบของเอเจนต์ไปยัง Telegram",
   "channel.telegram.agentPostsDescription": "เมื่อปิด ข้อความจากหัวข้อยังคงเข้ามาในช่องนี้ แต่คำตอบของเอเจนต์จะอยู่ใน OpenBot เท่านั้น",
+  "channel.telegram.folder": "ซิงค์ทั้งกลุ่ม",
+  "channel.telegram.folderDescription":
+    "หัวข้อใหม่ของ {chat} จะเป็นช่องในโฟลเดอร์นี้ พร้อมสมาชิกและการตั้งค่าของช่องนี้ หัวข้อที่ถูกลบจะเก็บช่องของมันเข้าคลัง ในช่องใหม่ คำตอบของเอเจนต์จะปิดอยู่",
+  "channel.telegram.importFolder": "โหลด 100 ล่าสุดในทุกช่อง",
+  "channel.telegram.folderImportStarted": "กำลังโหลดข้อความล่าสุดของทุกหัวข้อ อาจใช้เวลาสองสามนาที",
   "channel.settings.browser": "เบราว์เซอร์",
   "channel.settings.browserEveryone": "สมาชิกทุกคน",
   "channel.settings.browserNone": "ไม่มีใคร",
