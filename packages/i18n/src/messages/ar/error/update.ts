@@ -14,7 +14,7 @@ export const messages = {
     "لم يتمكن OpenBot من تثبيت التحديث بنفسه، لأن macOS يطلب كلمة مرور المسؤول لاستبدال OpenBot. انقر على «إعادة التشغيل» على هذا الكمبيوتر، ثم أدخل كلمة المرور.",
   "error.update.downloadFailed": "تعذّر تنزيل التحديث. حاول مرة أخرى.",
   "error.update.signatureNotConfirmed":
-    "تعذّر على OpenBot التحقق من التحديث. حاول مرة أخرى. إذا استمر هذا الخطأ، نزّل OpenBot من openbot.run/download.",
+    "تعذّر على OpenBot التحقق من التحديث. حاول مرة أخرى. إذا استمر هذا الخطأ، نزّل OpenBot من openbot.appscale.team/download.",
   "error.update.checkFailed": "تعذّر التحقق من وجود تحديثات. حاول مرة أخرى.",
   "error.update.checkStalled": "توقف التحقق من التحديثات عن الاستجابة. حاول مرة أخرى.",
   "error.update.checkOffline": "تعذّر الوصول إلى خدمة التحديث. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.",

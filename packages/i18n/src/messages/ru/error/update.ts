@@ -17,7 +17,7 @@ export const messages = {
     "OpenBot не смог сам установить обновление, потому что macOS запрашивает пароль администратора для замены OpenBot. Нажмите «Перезапустить» на этом компьютере, затем введите пароль.",
   "error.update.downloadFailed": "Не удалось скачать обновление. Повторите попытку.",
   "error.update.signatureNotConfirmed":
-    "OpenBot не удалось проверить обновление. Повторите попытку. Если ошибка повторяется, скачайте OpenBot на openbot.run/download.",
+    "OpenBot не удалось проверить обновление. Повторите попытку. Если ошибка повторяется, скачайте OpenBot на openbot.appscale.team/download.",
   "error.update.checkFailed": "Не удалось проверить наличие обновлений. Повторите попытку.",
   "error.update.checkStalled": "Проверка обновлений зависла. Попробуйте ещё раз.",
   "error.update.checkOffline":

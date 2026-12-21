@@ -1,4 +1,4 @@
-import { isArtifactPublicUrl } from "./artifact-links";
+import { currentArtifactUrl, isArtifactPublicUrl } from "./artifact-links";
 import { INPUT_LIMITS } from "./input-limits";
 import { isIdentifier } from "./ipc-bounded-values";
 import { CHANNEL_ICON_NAMES, type ChannelIconName } from "./ipc-chat-channels";
@@ -491,7 +491,7 @@ function decodeContent(input: DynamicRecord): DashboardPageContent {
 }
 
 function artifactUrl(value: unknown, label: string): string {
-  const text = boundedText(value, DASHBOARD_PAGE_LIMITS.publicUrl, label);
+  const text = currentArtifactUrl(boundedText(value, DASHBOARD_PAGE_LIMITS.publicUrl, label));
   if (!isArtifactPublicUrl(text)) invalid(label);
   return text;
 }

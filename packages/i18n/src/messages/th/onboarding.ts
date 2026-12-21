@@ -26,7 +26,7 @@ export const messages = {
   "onboarding.setup.defaultProvider": "ผู้ให้บริการเริ่มต้น",
   "onboarding.setup.defaultProviderHint": "ใช้กับเอเจนต์ใหม่ในเครื่อง คุณเปลี่ยนได้สำหรับแต่ละเอเจนต์ภายหลัง",
   "onboarding.setup.invitation": "คำเชิญโฮสต์",
-  "onboarding.setup.invitationPlaceholder": "วางลิงก์คำเชิญ https://openbot.run/join",
+  "onboarding.setup.invitationPlaceholder": "วางลิงก์คำเชิญ https://openbot.appscale.team/join",
   "onboarding.setup.otherInvitation": "ใช้คำเชิญอื่น",
   "onboarding.setup.joinNote": "คุณจะเข้าร่วมในชื่อ {email} คำเชิญทางอีเมลใช้ได้กับที่อยู่ที่ได้รับคำเชิญเท่านั้น",
   "onboarding.setup.connect": "เชื่อมต่อกับโฮสต์",

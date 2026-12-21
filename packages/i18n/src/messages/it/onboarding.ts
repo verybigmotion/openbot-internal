@@ -28,7 +28,7 @@ export const messages = {
   "onboarding.setup.defaultProviderHint":
     "Usato per i nuovi agenti locali. Potrai cambiarlo in seguito per ogni agente.",
   "onboarding.setup.invitation": "Invito all’host",
-  "onboarding.setup.invitationPlaceholder": "Incolla il link di invito https://openbot.run/join",
+  "onboarding.setup.invitationPlaceholder": "Incolla il link di invito https://openbot.appscale.team/join",
   "onboarding.setup.otherInvitation": "Prova un altro invito",
   "onboarding.setup.joinNote":
     "Ti unirai come {email}. Gli inviti via email funzionano solo per l’indirizzo che li ha ricevuti.",

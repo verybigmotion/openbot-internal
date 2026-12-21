@@ -28,7 +28,7 @@ export const messages = {
   "onboarding.setup.defaultProvider": "Provedor predefinido",
   "onboarding.setup.defaultProviderHint": "Usado para novos agentes locais. Você pode mudá-lo em cada agente depois.",
   "onboarding.setup.invitation": "Convite do anfitrião",
-  "onboarding.setup.invitationPlaceholder": "Cole aqui o link de convite https://openbot.run/join",
+  "onboarding.setup.invitationPlaceholder": "Cole aqui o link de convite https://openbot.appscale.team/join",
   "onboarding.setup.otherInvitation": "Usar um convite diferente",
   "onboarding.setup.joinNote":
     "Você vai entrar como {email}. Convites por e-mail só funcionam para o endereço que os recebeu.",

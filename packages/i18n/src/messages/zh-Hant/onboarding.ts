@@ -27,7 +27,7 @@ export const messages = {
   "onboarding.setup.defaultProvider": "首選供應商",
   "onboarding.setup.defaultProviderHint": "用於新建的本機助手。之後可以為每個助手單獨更改。",
   "onboarding.setup.invitation": "主機的邀請",
-  "onboarding.setup.invitationPlaceholder": "請貼上 https://openbot.run/join 開頭的邀請連結",
+  "onboarding.setup.invitationPlaceholder": "請貼上 https://openbot.appscale.team/join 開頭的邀請連結",
   "onboarding.setup.otherInvitation": "改用其他邀請",
   "onboarding.setup.joinNote": "你將以 {email} 的身份加入。電子郵件邀請只對收到它的地址有效。",
   "onboarding.setup.connect": "連線主機",

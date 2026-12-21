@@ -26,7 +26,7 @@ export const messages = {
   "onboarding.setup.defaultProvider": "首选服务商",
   "onboarding.setup.defaultProviderHint": "用于新建的本地助手。之后可以为每个助手单独更改。",
   "onboarding.setup.invitation": "主机的邀请",
-  "onboarding.setup.invitationPlaceholder": "请粘贴 https://openbot.run/join 开头的邀请链接",
+  "onboarding.setup.invitationPlaceholder": "请粘贴 https://openbot.appscale.team/join 开头的邀请链接",
   "onboarding.setup.otherInvitation": "改用其他邀请",
   "onboarding.setup.joinNote": "你将以 {email} 的身份加入。电子邮件邀请只对收到它的地址有效。",
   "onboarding.setup.connect": "连接主机",

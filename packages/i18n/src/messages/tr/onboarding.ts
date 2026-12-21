@@ -30,7 +30,7 @@ export const messages = {
   "onboarding.setup.defaultProviderHint":
     "Yeni yerel ajanlarda geçerli olur. Sonradan ajan başına değiştirebilirsiniz.",
   "onboarding.setup.invitation": "Ana makinenin daveti",
-  "onboarding.setup.invitationPlaceholder": "https://openbot.run/join davet bağlantısını yapıştırın",
+  "onboarding.setup.invitationPlaceholder": "https://openbot.appscale.team/join davet bağlantısını yapıştırın",
   "onboarding.setup.otherInvitation": "Başka bir davetle gir",
   "onboarding.setup.joinNote": "{email} olarak katılacaksınız. E-posta davetleri yalnızca onu alan adres için çalışır.",
   "onboarding.setup.connect": "Ana makineyle bağlantı kur",

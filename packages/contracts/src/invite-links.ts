@@ -1,6 +1,6 @@
 import { isOpenBotTeamApiHostname } from "./validation";
 
-export const OPENBOT_INVITE_ORIGIN = "https://openbot.run";
+export const OPENBOT_INVITE_ORIGIN = "https://openbot.appscale.team";
 export const OPENBOT_INVITE_PATH = "/join";
 export const OPENBOT_CONTROL_PLANE_ORIGIN = "https://api.openbot.run";
 
@@ -45,7 +45,7 @@ export function selfHostedApiOrigin(apiUrl: string | undefined): string | undefi
   if (!apiUrl) return undefined;
   try {
     const { protocol, origin } = new URL(apiUrl);
-    return protocol === "https:" && origin !== OPENBOT_INVITE_ORIGIN && !isValidRemoteApiUrl(`${origin}/`)
+    return protocol === "https:" && origin !== "https://openbot.run" && !isValidRemoteApiUrl(`${origin}/`)
       ? origin
       : undefined;
   } catch {

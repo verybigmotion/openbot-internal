@@ -17,7 +17,7 @@ export const messages = {
     "OpenBot no pudo instalar la actualización por sí solo, porque macOS pide una contraseña de administrador para reemplazar OpenBot. Haz clic en Reiniciar en este ordenador y luego introduce la contraseña.",
   "error.update.downloadFailed": "No se pudo descargar la actualización. Inténtalo de nuevo.",
   "error.update.signatureNotConfirmed":
-    "OpenBot no pudo verificar la actualización. Inténtalo de nuevo. Si el error continúa, descarga OpenBot desde openbot.run/download.",
+    "OpenBot no pudo verificar la actualización. Inténtalo de nuevo. Si el error continúa, descarga OpenBot desde openbot.appscale.team/download.",
   "error.update.checkFailed": "No se pudieron buscar actualizaciones. Inténtalo de nuevo.",
   "error.update.checkStalled": "La búsqueda de actualizaciones dejó de responder. Inténtalo de nuevo.",
   "error.update.checkOffline":

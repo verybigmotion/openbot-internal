@@ -1,4 +1,4 @@
-export const OPENBOT_AGENT_TEMPLATE_ORIGIN = "https://openbot.run";
+export const OPENBOT_AGENT_TEMPLATE_ORIGIN = "https://openbot.appscale.team";
 export const OPENBOT_AGENT_TEMPLATE_PATH_PREFIX = "/agents/";
 export const OPENBOT_AGENT_TEMPLATE_HOST = "agents";
 export const WEB_APP_AGENT_TEMPLATE_PARAM = "agent";
@@ -21,6 +21,12 @@ export function isAgentTemplateShareOrigin(origin: string): boolean {
   } catch {
     return false;
   }
+}
+
+const UPSTREAM_AGENT_TEMPLATE_ORIGIN = "https://openbot.run";
+
+export function currentAgentTemplateOrigin(origin: string): string {
+  return origin === UPSTREAM_AGENT_TEMPLATE_ORIGIN ? OPENBOT_AGENT_TEMPLATE_ORIGIN : origin;
 }
 
 export function agentTemplateShareOrigin(apiOrigin: string): string {

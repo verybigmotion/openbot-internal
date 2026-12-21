@@ -1,4 +1,8 @@
-import { agentTemplateShareOrigin, OPENBOT_AGENT_TEMPLATE_ORIGIN } from "./agent-template-links";
+import {
+  agentTemplateShareOrigin,
+  currentAgentTemplateOrigin,
+  OPENBOT_AGENT_TEMPLATE_ORIGIN,
+} from "./agent-template-links";
 
 export const OPENBOT_EMAIL_LINK_HOST = "email";
 export const WEB_APP_EMAIL_SERVER_PARAM = "email";
@@ -77,7 +81,7 @@ export function withoutEmailLinkParams(url: URL): URL {
 }
 
 function isWebAppOrigin(url: URL): boolean {
-  if (url.protocol === "https:") return url.origin === OPENBOT_AGENT_TEMPLATE_ORIGIN;
+  if (url.protocol === "https:") return currentAgentTemplateOrigin(url.origin) === OPENBOT_AGENT_TEMPLATE_ORIGIN;
   return url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost");
 }
 

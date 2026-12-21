@@ -67,7 +67,7 @@ import {
 } from "./app-inputs";
 import { stringPayload } from "./validation";
 
-const OPENBOT_SITE = "https://openbot.run";
+const OPENBOT_SITE = "https://openbot.appscale.team";
 
 function draftPost(translate: AppTranslate): string {
   return encodeURIComponent(translate("app.socialFollow.draftPost", { site: "openbot.run" }));
@@ -82,8 +82,8 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   feedback: "https://x.com/intent/post?text=Feedback%20for%20OpenBot%20%40norbertbodziony%3A%20",
   "report-problem": () => bugReportFormUrl(feedbackFacts()),
   message: "https://x.com/norbertbodziony",
-  changelog: "https://openbot.run/changelog",
-  guides: "https://openbot.run/guides",
+  changelog: "https://openbot.appscale.team/changelog",
+  guides: "https://openbot.appscale.team/guides",
   discord: "https://discord.openbot.run",
   github: "https://github.com/openbot-hub/openbot",
   x: "https://x.com/OpenBot_",

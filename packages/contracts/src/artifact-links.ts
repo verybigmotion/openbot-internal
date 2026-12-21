@@ -1,5 +1,5 @@
 export const DASHBOARD_ARTIFACT_DESCRIPTION = "OpenBot Dashboard [dashboard-pages-v1]";
-export const OPENBOT_ARTIFACT_ORIGIN = "https://openbot.run";
+export const OPENBOT_ARTIFACT_ORIGIN = "https://openbot.appscale.team";
 export const OPENBOT_ARTIFACT_PATH_PREFIX = "/artifacts/";
 
 const ARTIFACT_LABEL_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
@@ -25,6 +25,13 @@ export function artifactLabel(hostname: string): string | null {
 export function artifactPublicUrl(apiOrigin: string, hostname: string): string | null {
   const label = artifactLabel(hostname);
   return label === null ? null : `${artifactShareOrigin(apiOrigin)}${OPENBOT_ARTIFACT_PATH_PREFIX}${label}`;
+}
+
+const UPSTREAM_ARTIFACT_ORIGIN = "https://openbot.run";
+
+export function currentArtifactUrl(value: string): string {
+  const url = URL.parse(value);
+  return url?.origin === UPSTREAM_ARTIFACT_ORIGIN ? `${OPENBOT_ARTIFACT_ORIGIN}${url.pathname}${url.search}` : value;
 }
 
 export function isArtifactPublicUrl(value: string): boolean {

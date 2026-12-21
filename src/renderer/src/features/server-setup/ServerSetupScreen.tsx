@@ -15,7 +15,7 @@ import {
   text,
 } from "./server-setup-port";
 
-const APP_URL = "https://openbot.run/app";
+const APP_URL = "https://openbot.appscale.team/app";
 const PRODUCT_NAME = "OpenBot";
 const DEFAULT_SERVER_NAME = "OpenBot";
 const STATUS_POLL_MS = 2_000;

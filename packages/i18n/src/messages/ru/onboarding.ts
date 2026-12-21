@@ -30,7 +30,7 @@ export const messages = {
   "onboarding.setup.defaultProviderHint":
     "Используется для новых локальных агентов. Позже его можно сменить для каждого агента.",
   "onboarding.setup.invitation": "Приглашение к хосту",
-  "onboarding.setup.invitationPlaceholder": "Вставьте ссылку https://openbot.run/join из приглашения",
+  "onboarding.setup.invitationPlaceholder": "Вставьте ссылку https://openbot.appscale.team/join из приглашения",
   "onboarding.setup.otherInvitation": "Другое приглашение",
   "onboarding.setup.joinNote":
     "Вы присоединитесь как {email}. Приглашения по электронной почте работают только для адреса, на который они пришли.",

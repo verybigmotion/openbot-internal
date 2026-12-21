@@ -14,7 +14,7 @@ export const messages = defineMessages("error.update", {
     "OpenBot could not install the update by itself, because macOS asks for an administrator password to replace OpenBot. Click Restart on this computer, then enter the password.",
   "error.update.downloadFailed": "Could not download the update. Try again.",
   "error.update.signatureNotConfirmed":
-    "OpenBot could not verify the update. Try again. If this error continues, download OpenBot from openbot.run/download.",
+    "OpenBot could not verify the update. Try again. If this error continues, download OpenBot from openbot.appscale.team/download.",
   "error.update.checkFailed": "Could not check for updates. Try again.",
   "error.update.checkStalled": "The update check stopped responding. Try again.",
   "error.update.checkOffline": "Could not reach the update service. Check your internet connection, then try again.",

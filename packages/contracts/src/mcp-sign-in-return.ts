@@ -4,7 +4,7 @@ import { isDynamicRecord } from "./runtime-values";
 export const MCP_SIGN_IN_RETURN_CLIENTS = ["web", "app"] as const;
 export type McpSignInReturnClient = (typeof MCP_SIGN_IN_RETURN_CLIENTS)[number];
 
-export const MCP_SIGN_IN_RETURN_ORIGIN = "https://openbot.run";
+export const MCP_SIGN_IN_RETURN_ORIGIN = "https://openbot.appscale.team";
 
 export const MCP_SIGN_IN_RETURN_PATHS = {
   web: "/mcp-sign-in/web",

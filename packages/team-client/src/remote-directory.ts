@@ -6,7 +6,6 @@ import {
   inviteUseCount,
   isPermanentInvite,
   OPENBOT_CONTROL_PLANE_ORIGIN,
-  OPENBOT_INVITE_ORIGIN,
   parseInviteUrl,
   selfHostedApiOrigin,
 } from "@openbot/contracts/invite-links";
@@ -549,7 +548,7 @@ export class RemoteTeamDirectoryClient {
 
   #inviteApiUrl(): string {
     const url = new URL(this.#apiUrl);
-    return this.#authentication.kind === "browser" && url.origin === OPENBOT_INVITE_ORIGIN
+    return this.#authentication.kind === "browser" && url.origin === "https://openbot.run"
       ? new URL(OPENBOT_CONTROL_PLANE_ORIGIN).toString()
       : url.toString();
   }
