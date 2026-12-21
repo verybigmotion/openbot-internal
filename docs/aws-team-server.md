@@ -48,6 +48,15 @@ running one. Then it stops the container, makes a snapshot of the data volume, s
 and shows `openbot status`. Never start an older image on the data: an older OpenBot cannot open a
 database that a newer one migrated.
 
+## MCP access
+
+Coding agents and apps connect to `https://mcp.openbot.appscale.team/mcp` with a key from
+Server Settings > MCP access (select the public HTTPS address). The `mcp-tunnel` service runs
+the Cloudflare Tunnel `openbot-mcp` (account Screen Story) in the network of the `openbot`
+container and sends the requests to `127.0.0.1:28418`. Cloudflare can see these requests.
+The tunnel token is in `/srv/openbot/mcp-tunnel.env` (`TUNNEL_TOKEN=…`, mode 600) and is not in
+the repository. Make this file before the first deploy on a new server.
+
 ## Admin access
 
 There is no SSH. Use Session Manager:

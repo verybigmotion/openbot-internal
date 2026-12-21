@@ -4,6 +4,7 @@ services:
     environment:
       OPENBOT_AUTH_API_URL: https://openbot.appscale.team
       OPENBOT_REMOTE_SIGNAL_URL: wss://signal.openbot.appscale.team/v1/signal
+      OPENBOT_MCP_PUBLIC_ORIGIN: https://mcp.openbot.appscale.team
     container_name: openbot
     restart: unless-stopped
     security_opt:
@@ -18,3 +19,13 @@ services:
       options:
         max-size: 50m
         max-file: "5"
+  mcp-tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    env_file:
+      - path: mcp-tunnel.env
+        required: false
+    network_mode: service:openbot
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
