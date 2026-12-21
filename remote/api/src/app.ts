@@ -38,6 +38,7 @@ import { SLACK_EVENTS_PATH } from "@openbot/contracts/signal-protocol/slack-rout
 import {
   TELEGRAM_BOT_ID_PATTERN,
   TELEGRAM_CHAT_ID_PATTERN,
+  TELEGRAM_DELETED_MESSAGES_FIELD,
   TELEGRAM_FILE_BYTES_LIMIT,
   TELEGRAM_FILES_PATH,
   TELEGRAM_LINK_CODE_PATTERN,
@@ -164,6 +165,9 @@ const telegramUpdateSchema = z.object({
   edited_message: z.object({ chat: telegramChatSchema }).optional(),
   callback_query: z.object({ id: z.string(), message: z.object({ chat: telegramChatSchema }).optional() }).optional(),
   my_chat_member: z.object({ chat: telegramChatSchema }).optional(),
+  [TELEGRAM_DELETED_MESSAGES_FIELD]: z
+    .object({ chat: telegramChatSchema, message_ids: z.array(z.int().positive()).min(1).max(100) })
+    .optional(),
 });
 const TELEGRAM_START_PATTERN = new RegExp(
   `^/start(?:@[A-Za-z0-9_]{1,64})?\\s+(${TELEGRAM_LINK_CODE_PATTERN.source.slice(1, -1)})$`,
@@ -1149,7 +1153,8 @@ function telegramUpdate(body: Uint8Array): {
     update.message?.chat ??
     update.edited_message?.chat ??
     update.callback_query?.message?.chat ??
-    update.my_chat_member?.chat;
+    update.my_chat_member?.chat ??
+    update[TELEGRAM_DELETED_MESSAGES_FIELD]?.chat;
   const chatId = chat ? String(chat.id) : null;
   if (!chatId || !TELEGRAM_CHAT_ID_PATTERN.test(chatId)) return null;
   const callbackQueryId = update.callback_query?.id ?? "";

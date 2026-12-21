@@ -8,6 +8,7 @@ import {
   CHANNEL_REPLY_MODE_CAPABILITY,
   CHANNEL_TASK_CANCEL_CAPABILITY,
   CHANNEL_TASK_RETRY_CAPABILITY,
+  CHANNEL_TELEGRAM_SYNC_CAPABILITY,
   type ChannelCommand,
   type ChannelDraft,
   type ChannelMessage,
@@ -143,6 +144,11 @@ export async function routeChannels(
     throw new HttpError(400, sourceText("error.team.channelsUnsupported"));
   if (input.type === "set-reply-mode" && !capabilities.has(CHANNEL_REPLY_MODE_CAPABILITY))
     throw new HttpError(400, sourceText("error.team.channelsUnsupported"));
+  if (input.type === "set-telegram-sync" || input.type === "import-telegram-history") {
+    if (!capabilities.has(CHANNEL_TELEGRAM_SYNC_CAPABILITY))
+      throw new HttpError(400, sourceText("error.team.channelsUnsupported"));
+    if (!canAdministerServer(member.role)) throw new HttpError(403, sourceText("error.team.membersCannotSyncTelegram"));
+  }
   if (input.type === "cancel" && !capabilities.has(CHANNEL_TASK_CANCEL_CAPABILITY))
     throw new HttpError(400, sourceText("error.team.channelTaskCancelUnsupported"));
   if (input.type === "save") requireChatForAddedAgents(context, input, channels, hiddenAgentIds);
@@ -473,7 +479,12 @@ function requireChatForTaskAgents(
     agentIds.push(input.recipientAgentId);
   if (input.type === "send" || input.type === "request")
     agentIds.push(...channels.namedAgents(input.channelId, input.text));
-  if (input.type === "set-retry" || input.type === "set-reply-mode")
+  if (
+    input.type === "set-retry" ||
+    input.type === "set-reply-mode" ||
+    input.type === "set-telegram-sync" ||
+    input.type === "import-telegram-history"
+  )
     agentIds.push(...channels.store.get(input.channelId).members.map((member) => member.agentId));
   if (input.type === "retry-now" || input.type === "pause-retry")
     agentIds.push(channels.store.task(input.channelId, input.taskId)?.ownerAgentId ?? null);

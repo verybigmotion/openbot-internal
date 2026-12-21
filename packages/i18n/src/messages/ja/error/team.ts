@@ -242,4 +242,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "リモートコンテンツの設定はオンかオフである必要があります。",
   "error.team.turnRetryUnsupported": "このサーバーはターンを再試行できません。サーバーの OpenBot を更新してください。",
   "error.team.retryModelInvalid": "再試行のモデルが無効です。",
+  "error.team.membersCannotSyncTelegram": "チャンネルを Telegram と連携できるのはオーナーと管理者だけです。",
 } as const satisfies PartialTranslation<typeof source>;

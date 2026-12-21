@@ -76,6 +76,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "Responder solo si se menciona",
   "channel.settings.mentionsOnlyDescription":
     "Los agentes responden solo cuando un mensaje los menciona con @ o responde a uno de sus mensajes. Los demás mensajes quedan en el chat sin respuesta.",
+  "channel.telegram.label": "Tema de Telegram",
+  "channel.telegram.linkHelp":
+    "Pega un enlace a un mensaje de un tema de un grupo de Telegram, por ejemplo https://t.me/c/1234567890/12/34. Primero conecta el grupo en Conectores. Los mensajes del tema llegan a este canal y las respuestas de los agentes van al tema.",
+  "channel.telegram.connect": "Vincular",
+  "channel.telegram.connected": "Vinculado al tema {topic} de {chat}.",
+  "channel.telegram.imported": "Se cargaron los últimos mensajes del tema.",
+  "channel.telegram.import": "Cargar 100 mensajes",
+  "channel.telegram.disconnect": "Desvincular",
   "channel.settings.browser": "Navegador",
   "channel.settings.browserEveryone": "Todos los miembros",
   "channel.settings.browserNone": "Nadie",

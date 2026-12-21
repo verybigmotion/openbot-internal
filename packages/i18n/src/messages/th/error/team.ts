@@ -236,4 +236,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "การตั้งค่าเนื้อหาระยะไกลต้องเปิดหรือปิด",
   "error.team.turnRetryUnsupported": "เซิร์ฟเวอร์นี้ลองเทิร์นใหม่ไม่ได้ อัปเดต OpenBot บนเซิร์ฟเวอร์",
   "error.team.retryModelInvalid": "โมเดลสำหรับการลองใหม่ไม่ถูกต้อง",
+  "error.team.membersCannotSyncTelegram": "เฉพาะเจ้าของและผู้ดูแลเท่านั้นที่เชื่อมช่องกับ Telegram ได้",
 } as const satisfies PartialTranslation<typeof source>;

@@ -75,6 +75,14 @@ export const messages = defineMessages("channel", {
   "channel.settings.mentionsOnly": "Answer only when tagged",
   "channel.settings.mentionsOnlyDescription":
     "Agents answer a message only when it tags them with @ or replies to one of their messages. Other messages stay in the chat without an answer.",
+  "channel.telegram.label": "Telegram topic",
+  "channel.telegram.linkHelp":
+    "Paste a link to a message in a topic of a Telegram group, for example https://t.me/c/1234567890/12/34. Connect the group in Connectors first. Messages from the topic come to this channel, and agent answers go to the topic.",
+  "channel.telegram.connect": "Sync",
+  "channel.telegram.connected": "Synced with topic {topic} in {chat}.",
+  "channel.telegram.imported": "The last messages of the topic are loaded.",
+  "channel.telegram.import": "Load last 100 messages",
+  "channel.telegram.disconnect": "Stop sync",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Every member",
   "channel.settings.browserNone": "No one",

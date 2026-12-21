@@ -257,4 +257,5 @@ export const messages = defineMessages("error.team", {
   "error.team.remoteChatContentRequired": "The remote content setting must be on or off.",
   "error.team.turnRetryUnsupported": "This server cannot retry a turn. Update OpenBot on the server.",
   "error.team.retryModelInvalid": "The retry model is not valid.",
+  "error.team.membersCannotSyncTelegram": "Only owners and admins can sync a channel with Telegram.",
 });

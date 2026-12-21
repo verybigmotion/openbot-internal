@@ -242,4 +242,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "원격 콘텐츠 설정은 켜짐 또는 꺼짐이어야 합니다.",
   "error.team.turnRetryUnsupported": "이 서버는 턴을 다시 시도할 수 없습니다. 서버의 OpenBot을 업데이트하세요.",
   "error.team.retryModelInvalid": "다시 시도할 모델이 올바르지 않습니다.",
+  "error.team.membersCannotSyncTelegram": "소유자와 관리자만 채널을 Telegram과 연결할 수 있습니다.",
 } as const satisfies PartialTranslation<typeof source>;

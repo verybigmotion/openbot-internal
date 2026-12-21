@@ -244,4 +244,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "Настройка внешнего контента должна быть включена или выключена.",
   "error.team.turnRetryUnsupported": "Этот сервер не может повторить ход. Обновите OpenBot на сервере.",
   "error.team.retryModelInvalid": "Модель для повтора недопустима.",
+  "error.team.membersCannotSyncTelegram": "Связать канал с Telegram могут только владельцы и администраторы.",
 } as const satisfies PartialTranslation<typeof source>;

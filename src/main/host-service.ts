@@ -44,6 +44,7 @@ import type {
 import {
   type AgentAccessLevel,
   agentAccessRank,
+  CHANNEL_TELEGRAM_PERSON_PREFIX,
   canAdministerServer,
   conversationMessageSender,
   DEFAULT_REMOTE_CONTROL_POLICY,
@@ -2170,6 +2171,7 @@ export class HostService extends EventEmitter<HostEvents> {
   }
 
   channelPersonAgentLevel(personId: string, agentId: string): AgentAccessLevel {
+    if (personId.startsWith(CHANNEL_TELEGRAM_PERSON_PREFIX)) return "chat";
     if (!this.channelPersonIsRemote(personId)) return "manage";
     const member = this.#options.store.getMember(personId);
     if (!member || member.disabled) return "none";
@@ -2204,6 +2206,7 @@ export class HostService extends EventEmitter<HostEvents> {
   }
 
   channelPersonIsRemote(personId: string): boolean {
+    if (personId.startsWith(CHANNEL_TELEGRAM_PERSON_PREFIX)) return true;
     if (personId === SIGNED_OUT_CHANNEL_MEMBER_ID || personId === this.#findCurrentMemberId()) return false;
     if (this.#options.passwordOwner === true && personId === this.#options.store.getOwnerMemberId()) return false;
     try {

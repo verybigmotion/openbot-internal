@@ -31,7 +31,7 @@ import type {
   WhatsAppSender,
 } from "@openbot/contracts/ipc";
 import { MESSAGING_CONNECTION_STATES, MESSAGING_LIMITS, WHATSAPP_AGENT_LIMIT } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import type { DiscordEmbed } from "@openbot/contracts/signal-protocol/discord-api";
 import { TELEGRAM_LINK_CODE_TTL_SECONDS } from "@openbot/contracts/signal-protocol/telegram-route";
 import { SLACK_ORCHESTRATOR_AVATAR } from "@openbot/contracts/slack-app";
@@ -90,6 +90,7 @@ import {
   type RecentMessages,
   type StatusReaction,
   TelegramCallError,
+  type TelegramGateway,
   WhatsAppAnswerPartlySent,
   WhatsAppPostNeedsConfirmation,
   WhatsAppPostUnconfirmed,
@@ -144,6 +145,12 @@ export interface MessagingAgents {
   deleteAgent(agentId: string): Effect.Effect<void, AgentLifecycleFailed>;
   sidebarChatIds(): ReadonlySet<string>;
 }
+
+export type TelegramChannelSyncHandler = (
+  botId: string,
+  chatId: string,
+  update: DynamicRecord,
+) => Effect.Effect<boolean>;
 
 export interface MessagingServiceOptions {
   threads: MessagingThreads;
@@ -223,6 +230,7 @@ export class MessagingService {
   readonly #orchestratorLock = Semaphore.makeUnsafe(1);
   readonly #unsubscribe: Array<() => void> = [];
   readonly #ingress: MessagingIngress | null;
+  #telegramChannelSync: TelegramChannelSyncHandler | null = null;
   readonly #connect: SlackConnect | null;
   readonly #discordConnect: DiscordConnect | null;
   readonly #slackOrigin: string | undefined;
@@ -1174,6 +1182,23 @@ export class MessagingService {
     if (orphan) yield* this.#deleteOrchestrator(orphan);
   }, Effect.uninterruptible).bind(this);
 
+  setTelegramChannelSync(handler: TelegramChannelSyncHandler | null): void {
+    this.#telegramChannelSync = handler;
+  }
+
+  telegramGateway(): TelegramGateway | null {
+    return this.#ingress?.telegram ?? null;
+  }
+
+  telegramChat(chatId: string): { botId: string; title: string } | null {
+    const record = this.#threads.store.connectionForWorkspace("telegram", chatId);
+    if (!record || record.lastErrorCode === "removed") return null;
+    const values = this.#credentials.get(record.connectionId);
+    const botId = values?.botId;
+    if (!botId) return null;
+    return { botId, title: values.chatTitle || chatId };
+  }
+
   readonly #deliverTelegram = Effect.fn("MessagingService.deliverTelegram")(function* (
     this: MessagingService,
     chatId: string,
@@ -1186,6 +1211,7 @@ export class MessagingService {
     if (link) return yield* this.#linkTelegramChat(botId, chatId, link.title);
     const record = this.#threads.store.connectionForWorkspace("telegram", chatId);
     if (!record || (record.appId && record.appId !== botId)) return;
+    if (this.#telegramChannelSync && (yield* this.#telegramChannelSync(botId, chatId, update))) return;
     const transport = yield* this.#transportFor(record, delivery.queued === true);
     if (transport?.deliver) {
       yield* transport.deliver(delivery);

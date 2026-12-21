@@ -238,4 +238,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "הגדרת התוכן המרוחק חייבת להיות פועלת או כבויה.",
   "error.team.turnRetryUnsupported": "השרת הזה לא יכול לנסות שוב תור. עדכן את OpenBot בשרת.",
   "error.team.retryModelInvalid": "מודל הניסיון החוזר לא תקין.",
+  "error.team.membersCannotSyncTelegram": "רק בעלים ומנהלים יכולים לקשר ערוץ ל-Telegram.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -240,4 +240,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "يجب أن يكون إعداد المحتوى البعيد مفعّلًا أو متوقفًا.",
   "error.team.turnRetryUnsupported": "لا يستطيع هذا الخادم إعادة جولة. حدّث OpenBot على الخادم.",
   "error.team.retryModelInvalid": "نموذج إعادة المحاولة غير صالح.",
+  "error.team.membersCannotSyncTelegram": "يمكن للمالكين والمسؤولين فقط ربط قناة بـ Telegram.",
 } as const satisfies PartialTranslation<typeof source>;

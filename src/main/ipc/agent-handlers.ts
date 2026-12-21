@@ -11,6 +11,7 @@ import {
   CHANNEL_DELETE_CAPABILITY,
   CHANNEL_REPLY_MODE_CAPABILITY,
   CHANNEL_TASK_RETRY_CAPABILITY,
+  CHANNEL_TELEGRAM_SYNC_CAPABILITY,
   type ClientAgentSummary,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   decodeAgentFastModels,
@@ -959,6 +960,11 @@ export function agentIpcHandlers({
           if (
             input.type === "set-reply-mode" &&
             !remoteServers.supportsCapability(serverId, CHANNEL_REPLY_MODE_CAPABILITY)
+          )
+            throw new Error(sourceText("error.remote.channelsUnsupported"));
+          if (
+            (input.type === "set-telegram-sync" || input.type === "import-telegram-history") &&
+            !remoteServers.supportsCapability(serverId, CHANNEL_TELEGRAM_SYNC_CAPABILITY)
           )
             throw new Error(sourceText("error.remote.channelsUnsupported"));
           if (input.type === "read") closeChatNotifications(serverId, { channelId: input.channelId });

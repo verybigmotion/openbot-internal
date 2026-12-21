@@ -233,4 +233,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "遠端內容設定必須為開啟或關閉。",
   "error.team.turnRetryUnsupported": "此伺服器無法重試一輪。請更新伺服器上的 OpenBot。",
   "error.team.retryModelInvalid": "重試模型無效。",
+  "error.team.membersCannotSyncTelegram": "只有所有者和管理員可以將頻道與 Telegram 關聯。",
 } as const satisfies PartialTranslation<typeof source>;

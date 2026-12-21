@@ -81,6 +81,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "Odpowiadaj tylko po oznaczeniu",
   "channel.settings.mentionsOnlyDescription":
     "Agenci odpowiadają tylko, gdy wiadomość oznacza ich przez @ lub odpowiada na jedną z ich wiadomości. Inne wiadomości zostają w czacie bez odpowiedzi.",
+  "channel.telegram.label": "Wątek Telegram",
+  "channel.telegram.linkHelp":
+    "Wklej link do wiadomości w wątku grupy Telegram, na przykład https://t.me/c/1234567890/12/34. Najpierw połącz grupę w Konektorach. Wiadomości z wątku trafiają do tego kanału, a odpowiedzi agentów do wątku.",
+  "channel.telegram.connect": "Połącz",
+  "channel.telegram.connected": "Połączono z wątkiem {topic} w {chat}.",
+  "channel.telegram.imported": "Załadowano ostatnie wiadomości wątku.",
+  "channel.telegram.import": "Załaduj 100 wiadomości",
+  "channel.telegram.disconnect": "Rozłącz",
   "channel.settings.browser": "Przeglądarka",
   "channel.settings.browserEveryone": "Każdy członek",
   "channel.settings.browserNone": "Nikt",

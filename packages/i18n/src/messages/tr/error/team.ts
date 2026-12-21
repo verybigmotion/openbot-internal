@@ -241,4 +241,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "Uzak içerik ayarı açık veya kapalı olmalıdır.",
   "error.team.turnRetryUnsupported": "Bu sunucu bir turu yeniden deneyemez. Sunucudaki OpenBot'u güncelleyin.",
   "error.team.retryModelInvalid": "Yeniden deneme modeli geçerli değil.",
+  "error.team.membersCannotSyncTelegram": "Bir kanalı Telegram'a yalnızca sahipler ve yöneticiler bağlayabilir.",
 } as const satisfies PartialTranslation<typeof source>;

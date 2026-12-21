@@ -170,6 +170,7 @@ export function serverSupportsCapability(
       capability === "channel-task-cancel-v1" ||
       capability === "channel-task-retry-v1" ||
       capability === "channel-reply-mode-v1" ||
+      capability === "channel-telegram-sync-v1" ||
       capability === "side-question-v1" ||
       capability === "side-question-threads-v1" ||
       capability === "workflows-github-v1" ||

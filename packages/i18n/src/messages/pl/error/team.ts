@@ -243,4 +243,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "Ustawienie treści zdalnych musi być włączone lub wyłączone.",
   "error.team.turnRetryUnsupported": "Ten serwer nie może ponowić tury. Zaktualizuj OpenBot na serwerze.",
   "error.team.retryModelInvalid": "Model do ponowienia jest nieprawidłowy.",
+  "error.team.membersCannotSyncTelegram": "Tylko właściciele i administratorzy mogą połączyć kanał z Telegramem.",
 } as const satisfies PartialTranslation<typeof source>;

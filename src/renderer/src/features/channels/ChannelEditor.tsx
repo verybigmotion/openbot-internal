@@ -1,5 +1,12 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { Channel, ChannelBrowser, ChannelDraft, ChannelIcon, ChannelRetryRule } from "@openbot/contracts/ipc";
+import type {
+  Channel,
+  ChannelBrowser,
+  ChannelDraft,
+  ChannelIcon,
+  ChannelRetryRule,
+  ChannelTelegramSync,
+} from "@openbot/contracts/ipc";
 import {
   Button,
   buttonVariants,
@@ -291,6 +298,10 @@ export function ChannelEditor(props: ChannelEditorProps) {
     const current = channel();
     return current && channels.replyModeSettings(current);
   };
+  const telegramSyncSettings = () => {
+    const current = channel();
+    return current && channels.telegramSyncSettings(current);
+  };
   const retrySettings = () => {
     const current = channel();
     return current && channels.retrySettings(current);
@@ -422,6 +433,9 @@ export function ChannelEditor(props: ChannelEditorProps) {
             description={t("channel.settings.mentionsOnlyDescription")}
           />
         )}
+      </Show>
+      <Show when={telegramSyncSettings()}>
+        {(settings) => <ChannelTelegramSyncField settings={settings()} pending={channels.state.pending} />}
       </Show>
       <Show when={channels.browserSupported()}>
         <SettingsField label={t("channel.settings.browser")}>
@@ -626,5 +640,74 @@ export function ChannelEditor(props: ChannelEditorProps) {
         </Show>
       </section>
     </div>
+  );
+}
+
+interface ChannelTelegramSyncSettings {
+  sync: ChannelTelegramSync | null;
+  onLink(link: string | null): Promise<boolean>;
+  onImport(): Promise<boolean>;
+}
+
+function ChannelTelegramSyncField(props: { settings: ChannelTelegramSyncSettings; pending: boolean }) {
+  const { t } = useText();
+  const [link, setLink] = createSignal("");
+  const [imported, setImported] = createSignal(false);
+  const [importing, setImporting] = createSignal(false);
+  async function importHistory(): Promise<void> {
+    setImporting(true);
+    try {
+      setImported(await props.settings.onImport());
+    } finally {
+      setImporting(false);
+    }
+  }
+  return (
+    <Show
+      when={props.settings.sync}
+      fallback={
+        <SettingsField label={t("channel.telegram.label")}>
+          <Input aria-label={t("channel.telegram.label")} maxlength={512} value={link()} onValueChange={setLink} />
+          <span class="ui-field-limit">{t("channel.telegram.linkHelp")}</span>
+          <ItemActions>
+            <Button
+              size="sm"
+              disabled={props.pending || !link().trim()}
+              onClick={() => {
+                void props.settings.onLink(link().trim()).then((done) => {
+                  if (done) setLink("");
+                });
+              }}
+            >
+              {t("channel.telegram.connect")}
+            </Button>
+          </ItemActions>
+        </SettingsField>
+      }
+    >
+      {(sync) => (
+        <SettingsField label={t("channel.telegram.label")}>
+          <span class="ui-field-limit">
+            {t("channel.telegram.connected", { chat: sync().chatTitle, topic: String(sync().topicId) })}
+          </span>
+          <Show when={imported()}>
+            <span class="ui-field-limit">{t("channel.telegram.imported")}</span>
+          </Show>
+          <ItemActions>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={props.pending || importing()}
+              onClick={() => void importHistory()}
+            >
+              {t("channel.telegram.import")}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={props.pending} onClick={() => void props.settings.onLink(null)}>
+              {t("channel.telegram.disconnect")}
+            </Button>
+          </ItemActions>
+        </SettingsField>
+      )}
+    </Show>
   );
 }

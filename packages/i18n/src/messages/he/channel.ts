@@ -74,6 +74,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "להגיב רק כשמתייגים",
   "channel.settings.mentionsOnlyDescription":
     "הסוכנים מגיבים להודעה רק כשהיא מתייגת אותם עם @ או עונה לאחת מההודעות שלהם. הודעות אחרות נשארות בצ׳אט בלי תשובה.",
+  "channel.telegram.label": "נושא ב-Telegram",
+  "channel.telegram.linkHelp":
+    "הדביקו קישור להודעה בנושא של קבוצת Telegram, למשל https://t.me/c/1234567890/12/34. קודם חברו את הקבוצה במחברים. הודעות מהנושא מגיעות לערוץ הזה, ותשובות הסוכנים נשלחות לנושא.",
+  "channel.telegram.connect": "קישור",
+  "channel.telegram.connected": "מקושר לנושא {topic} ב-{chat}.",
+  "channel.telegram.imported": "ההודעות האחרונות של הנושא נטענו.",
+  "channel.telegram.import": "טעינת 100 הודעות",
+  "channel.telegram.disconnect": "ביטול קישור",
   "channel.settings.browser": "דפדפן",
   "channel.settings.browserEveryone": "כל החברים",
   "channel.settings.browserNone": "אף אחד",

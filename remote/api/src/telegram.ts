@@ -1,5 +1,7 @@
 import {
   TELEGRAM_FILE_BYTES_LIMIT,
+  TELEGRAM_HISTORY_PAGE_LIMIT,
+  TELEGRAM_HISTORY_TEXT_LIMIT,
   TELEGRAM_UPDATES_PATH,
   type TelegramCallFailure,
   type TelegramCallMethod,
@@ -14,6 +16,7 @@ import type { TelegramCall } from "./protocol";
 import {
   type TelegramFileTokens,
   type TelegramUploadGrant,
+  telegramMtprotoSecret,
   telegramWebhookSecret,
   verifyTelegramWebhookSecret,
 } from "./tokens";
@@ -40,7 +43,8 @@ class TelegramApiError extends Schema.TaggedError<TelegramApiError>()("TelegramA
 
 const CALL_TIMEOUT_MILLISECONDS = 10_000;
 const FILE_TIMEOUT_MILLISECONDS = 60_000;
-const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member"];
+const ALLOWED_UPDATES = ["message", "edited_message", "callback_query", "my_chat_member"];
+const HISTORY_TIMEOUT_MILLISECONDS = 60_000;
 const FILE_PATH_PATTERN = /^(?!.*\.\.)[A-Za-z0-9_./-]{1,512}$/u;
 
 const answerSchema = z.union([
@@ -54,6 +58,25 @@ const answerSchema = z.union([
 ]);
 const getMeSchema = z.object({ id: z.int().positive(), username: z.string().min(1).max(64) });
 const messageSchema = z.object({ message_id: z.int().positive() });
+const historyMessageSchema = z.strictObject({
+  messageId: z.int().positive(),
+  date: z.int().positive(),
+  editDate: z.int().positive().optional(),
+  authorId: z.string().max(32),
+  authorName: z.string().max(256),
+  isBot: z.boolean(),
+  text: z.string().max(TELEGRAM_HISTORY_TEXT_LIMIT),
+  replyToMessageId: z.int().positive().optional(),
+  files: z.array(z.string().min(1).max(255)).max(10).optional(),
+});
+const historyAnswerSchema = z.union([
+  z.object({
+    ok: z.literal(true),
+    history: z.array(historyMessageSchema).max(TELEGRAM_HISTORY_PAGE_LIMIT),
+    historyBefore: z.int().positive().optional(),
+  }),
+  z.object({ ok: z.literal(false), error_code: z.int(), description: z.string() }),
+]);
 const fileSchema = z.object({
   file_size: z.int().nonnegative().optional(),
   file_path: z.string().regex(FILE_PATH_PATTERN).optional(),
@@ -81,6 +104,7 @@ export class TelegramBotApi {
   readonly #webhookOrigin: string | null;
   readonly #fetch: TelegramFetch;
   readonly #apiOrigin: string;
+  readonly #mtprotoOrigin: string | null;
 
   constructor(config: TelegramConfig, options: { fetch?: TelegramFetch; apiOrigin?: string } = {}) {
     this.#tokens = new Map(config.bots.map((bot) => [bot.botId, bot.token]));
@@ -88,6 +112,7 @@ export class TelegramBotApi {
     this.#webhookOrigin = config.webhookOrigin;
     this.#fetch = options.fetch ?? ((url, init) => fetch(url, init));
     this.#apiOrigin = options.apiOrigin ?? config.apiOrigin ?? "https://api.telegram.org";
+    this.#mtprotoOrigin = config.mtprotoOrigin ?? null;
   }
 
   hasBot(botId: string): boolean {
@@ -122,6 +147,37 @@ export class TelegramBotApi {
         if (!answer.success) return UNEXPECTED;
         if (answer.data.ok) return { ok: true as const, result: answer.data.result };
         return telegramFailure(answer.data.error_code, answer.data.description, answer.data.parameters?.retry_after);
+      }),
+  );
+
+  readonly topicHistory = Effect.fn("TelegramBotApi.topicHistory")(
+    (botId: string, params: TelegramCallParams["getTopicHistory"]) =>
+      Effect.gen({ self: this }, function* () {
+        const origin = this.#mtprotoOrigin;
+        if (!origin || !this.#tokens.has(botId)) return telegramFailure(501, "Not Implemented: history is off");
+        const answer = yield* Effect.tryPromise({
+          try: async (signal) => {
+            const response = await this.#fetch(`${origin}/history`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-OpenBot-MTProto-Secret": telegramMtprotoSecret(this.#webhookSecret, botId),
+              },
+              body: JSON.stringify({ botId, ...params }),
+              signal: AbortSignal.any([signal, AbortSignal.timeout(HISTORY_TIMEOUT_MILLISECONDS)]),
+            });
+            return historyAnswerSchema.safeParse(await response.json());
+          },
+          catch: () => new TelegramApiError({ message: "The MTProto history request failed." }),
+        }).pipe(Effect.catch(() => Effect.succeed(null)));
+        if (!answer) return UNAVAILABLE;
+        if (!answer.success) return UNEXPECTED;
+        if (!answer.data.ok) return telegramFailure(answer.data.error_code, answer.data.description);
+        const result: TelegramCallResult = {
+          history: answer.data.history,
+          ...(answer.data.historyBefore === undefined ? {} : { historyBefore: answer.data.historyBefore }),
+        };
+        return { ok: true as const, result };
       }),
   );
 
@@ -220,6 +276,8 @@ export const runTelegramCall = Effect.fn("Telegram.runCall")(function* (telegram
       };
       return { ok: true as const, result };
     }
+    case "getTopicHistory":
+      return yield* telegram.bot.topicHistory(botId, call.params);
     default:
       return reduced(yield* telegram.bot.call(botId, call.method, call.params), z.unknown(), () => ({}));
   }

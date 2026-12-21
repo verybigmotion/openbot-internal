@@ -34,6 +34,7 @@ import {
   type DeleteChannelMessageInput,
   isContextResetMarker,
   mcpSignInEvent,
+  parseTelegramTopicLink,
   type QueueHold,
   ROUTINE_QUIET_ANSWER_ITEM_TYPE,
   sameAgentModelChoice,
@@ -127,6 +128,8 @@ export interface ChannelHooks {
   ): Effect.Effect<"accepted" | "rejected" | "uncertain", ChannelOperationError>;
   releaseQuestions?(agentId: string, threadId: string, turnId: string): void;
   changed(channelId: string, revision: number, messagesOnly?: boolean): void;
+  telegramChat?(chatId: string, topicId: number, channelId: string): { title: string } | "taken" | null;
+  importTelegramHistory?(channelId: string): Effect.Effect<void, ChannelOperationError>;
   queueHoldChanged?(): void;
   memberFoldersChanged?(agentIds: readonly string[]): void;
   memoriesChanged?(channelId: string): void;
@@ -181,7 +184,24 @@ interface ChannelHandoffCommand {
   historyScope?: ChannelHistoryScopeInput;
 }
 
-type ChannelServiceCommand = ChannelCommand | ChannelHandoffCommand;
+type ChannelExternalSendCommand = Extract<ChannelCommand, { type: "send" }> & {
+  messageId: string;
+  quiet: boolean;
+  createdAt?: string;
+};
+
+export interface ChannelExternalMessage {
+  channelId: string;
+  messageId: string;
+  operationId: string;
+  actor: ChannelActor;
+  text: string;
+  replyToMessageId: string | null;
+  quiet: boolean;
+  createdAt?: string;
+}
+
+type ChannelServiceCommand = ChannelCommand | ChannelHandoffCommand | ChannelExternalSendCommand;
 
 export type ChannelActor = { id: string; name: string; unusableAgentIds?: ReadonlySet<string> };
 
@@ -269,6 +289,7 @@ export class ChannelService {
       actor: ChannelActor,
       beforeApply: (command: ChannelCommand) => ChannelCommand | null = (queued) => queued,
     ) => {
+      if (command.type === "import-telegram-history") return this.#importTelegramHistory(command.channelId);
       const operation = Effect.suspend(() => {
         const next = beforeApply(command);
         return next ? this.apply(next, actor) : channelSync(() => this.store.get(command.channelId));
@@ -277,6 +298,59 @@ export class ChannelService {
         ? operation
         : this.#serialize(command.channelId, operation);
     },
+  );
+
+  readonly #importTelegramHistory = Effect.fn("ChannelService.importTelegramHistory")(function* (
+    this: ChannelService,
+    channelId: string,
+  ) {
+    const channel = yield* channelSync(() => this.store.get(channelId));
+    if (!channel.telegramSync || !this.hooks.importTelegramHistory)
+      return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramSyncOff")));
+    yield* this.hooks.importTelegramHistory(channelId);
+    return yield* channelSync(() => this.store.get(channelId));
+  });
+
+  readonly receiveExternal = Effect.fn("ChannelService.receiveExternal")((input: ChannelExternalMessage) =>
+    this.#serialize(
+      input.channelId,
+      this.apply(
+        {
+          type: "send",
+          operationId: input.operationId,
+          channelId: input.channelId,
+          text: input.text,
+          recipientAgentId: null,
+          replyToMessageId: input.replyToMessageId,
+          attachmentDraftIds: [],
+          messageId: input.messageId,
+          quiet: input.quiet,
+          ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+        },
+        input.actor,
+      ),
+    ),
+  );
+
+  readonly editExternal = Effect.fn("ChannelService.editExternal")(
+    (channelId: string, messageId: string, authorId: string, text: string) =>
+      this.#serialize(
+        channelId,
+        Effect.gen({ self: this }, function* () {
+          const message = yield* channelSync(() => this.store.message(channelId, messageId));
+          if (
+            message?.author.kind !== "member" ||
+            message.author.id !== authorId ||
+            message.message.text === text
+          )
+            return;
+          const channel = yield* channelSync(() => this.store.get(channelId));
+          yield* channelSync(() =>
+            this.store.update(channel, { messages: [{ ...message, message: { ...message.message, text } }] }),
+          );
+          this.publish(channelId);
+        }),
+      ),
   );
 
   handoffTargets(archivedOnly = false): Array<{
@@ -805,6 +879,36 @@ export class ChannelService {
       return result;
     }
     if (channel.archived) return yield* channelFailure(new Error(sourceText("error.backend.channelArchived")));
+    if (command.type === "import-telegram-history") return channel;
+    if (command.type === "set-telegram-sync") {
+      const target = command.link === null ? null : parseTelegramTopicLink(command.link);
+      if (command.link !== null && !target)
+        return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramLinkInvalid")));
+      const chat = target ? (this.hooks.telegramChat?.(target.chatId, target.topicId, channel.id) ?? null) : null;
+      if (chat === "taken")
+        return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramTopicTaken")));
+      if (target && !chat)
+        return yield* channelFailure(new Error(sourceText("error.backend.channelTelegramChatNotConnected")));
+      const { telegramSync: previous, ...rest } = channel;
+      const same = previous && target && previous.chatId === target.chatId && previous.topicId === target.topicId;
+      const next: Channel =
+        target && chat
+          ? {
+              ...rest,
+              telegramSync: {
+                chatId: target.chatId,
+                topicId: target.topicId,
+                chatTitle: chat.title,
+                sinceSequence: same
+                  ? previous.sinceSequence
+                  : yield* channelSync(() => this.store.pageWithoutExtent(channel.id, undefined, 1).throughSequence),
+              },
+            }
+          : rest;
+      const result = yield* channelSync(() => this.store.update(next, {}, operationId));
+      this.publish(channel.id);
+      return result;
+    }
     if (command.type === "set-reply-mode") {
       const result = yield* channelSync(() =>
         this.store.update({ ...channel, replyMode: command.mode }, {}, operationId),
@@ -828,7 +932,9 @@ export class ChannelService {
     if (command.type === "send") {
       const recipientAgentId = command.recipientAgentId;
       if (recipientAgentId) yield* channelSync(() => this.requireMember(channel, recipientAgentId));
-      const id = randomUUID();
+      const id = "messageId" in command ? command.messageId : randomUUID();
+      const quiet = "quiet" in command && command.quiet;
+      const createdAt = "createdAt" in command ? command.createdAt : undefined;
       const committed = command.attachmentDraftIds.length
         ? yield* this.mailbox
             .commitChannelAttachments({
@@ -860,7 +966,7 @@ export class ChannelService {
           ? this.#mentionedAnywhere(eligible, text, command.recipientAgentId)
           : this.#recipients(eligible, text, command.recipientAgentId);
         const repliesToAgent = referenced?.author.kind === "agent" && eligible.includes(referenced.author.id);
-        if (mentionsOnly && !recipients.length && !repliesToAgent) {
+        if (quiet || (mentionsOnly && !recipients.length && !repliesToAgent)) {
           const unanswered = this.message(
             current.id,
             null,
@@ -869,6 +975,7 @@ export class ChannelService {
             id,
           );
           unanswered.message.replyToMessageId = command.replyToMessageId;
+          if (createdAt) unanswered.message.createdAt = createdAt;
           if (committed) unanswered.message.attachments = committed.attachments;
           const result = yield* channelSync(() =>
             this.store.update(current, { messages: [unanswered], tasks: [] }, operationId),
@@ -978,6 +1085,7 @@ export class ChannelService {
         ];
         const message = this.message(current.id, task.id, { kind: "member", id: actor.id, name: actor.name }, text, id);
         message.message.replyToMessageId = command.replyToMessageId;
+        if (createdAt) message.message.createdAt = createdAt;
         if (committed) message.message.attachments = committed.attachments;
         const affected = continued.flatMap((item) => descendants(allTasks, item.id));
         const stopped = affected

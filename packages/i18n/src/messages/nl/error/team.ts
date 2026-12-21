@@ -256,4 +256,5 @@ export const messages = {
   "error.team.remoteChatContentRequired": "De instelling voor externe inhoud moet aan of uit staan.",
   "error.team.turnRetryUnsupported": "Deze server kan een beurt niet opnieuw proberen. Werk OpenBot op de server bij.",
   "error.team.retryModelInvalid": "Het model voor de nieuwe poging is ongeldig.",
+  "error.team.membersCannotSyncTelegram": "Alleen eigenaren en beheerders kunnen een kanaal aan Telegram koppelen.",
 } as const satisfies PartialTranslation<typeof source>;

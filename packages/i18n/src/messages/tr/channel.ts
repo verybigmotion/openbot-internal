@@ -77,6 +77,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "Yalnızca etiketlenince yanıtla",
   "channel.settings.mentionsOnlyDescription":
     "Ajanlar yalnızca bir mesaj onları @ ile etiketlediğinde veya mesajlarından birine yanıt verdiğinde yanıtlar. Diğer mesajlar sohbette yanıtsız kalır.",
+  "channel.telegram.label": "Telegram konusu",
+  "channel.telegram.linkHelp":
+    "Bir Telegram grubundaki bir konudaki mesajın bağlantısını yapıştırın, örneğin https://t.me/c/1234567890/12/34. Önce grubu Bağlayıcılar bölümünde bağlayın. Konudaki mesajlar bu kanala gelir, ajanların yanıtları konuya gider.",
+  "channel.telegram.connect": "Bağla",
+  "channel.telegram.connected": "{chat} içindeki {topic} konusuna bağlı.",
+  "channel.telegram.imported": "Konunun son mesajları yüklendi.",
+  "channel.telegram.import": "100 mesajı yükle",
+  "channel.telegram.disconnect": "Bağlantıyı kes",
   "channel.settings.browser": "Tarayıcı",
   "channel.settings.browserEveryone": "Tüm üyeler",
   "channel.settings.browserNone": "Hiç kimse",

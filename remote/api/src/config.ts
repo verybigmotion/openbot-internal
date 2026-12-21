@@ -83,6 +83,7 @@ export interface TelegramConfig {
   webhookSecret: string;
   webhookOrigin: string | null;
   apiOrigin: string | null;
+  mtprotoOrigin?: string | null;
 }
 
 function readSlackSigningSecrets(value: string | undefined): SlackSigningSecret[] {
@@ -129,7 +130,21 @@ function readTelegramConfig(environment: Record<string, string | undefined>): Te
   const apiOrigin = testOrigin && /^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/u.test(testOrigin) ? testOrigin : null;
   if (testOrigin && !apiOrigin)
     console.error("TELEGRAM_TEST_API_ORIGIN must be http://127.0.0.1:<port>. It is ignored.");
-  return { bots, webhookSecret, webhookOrigin, apiOrigin };
+  const mtproto = optional(environment.TELEGRAM_MTPROTO_URL);
+  const mtprotoOrigin = mtproto ? httpOrigin(mtproto) : null;
+  if (mtproto && !mtprotoOrigin) console.error("TELEGRAM_MTPROTO_URL must be an http or https origin. It is ignored.");
+  return { bots, webhookSecret, webhookOrigin, apiOrigin, mtprotoOrigin };
+}
+
+function httpOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && url.origin === value.replace(/\/+$/u, "")
+      ? url.origin
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function httpsOrigin(value: string): string | null {

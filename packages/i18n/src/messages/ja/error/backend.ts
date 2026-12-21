@@ -626,4 +626,11 @@ export const messages = {
     "{domain} は Webhook リクエストを変更せずに hooks.openbot.run へ送っていません。プロキシを確認して、もう一度お試しください。",
   "error.backend.dashboardPageChanged":
     "ダッシュボードのページが変更されました。内容を確認してもう一度お試しください。",
+  "error.backend.channelTelegramSyncOff": "このチャンネルは Telegram と連携していません。",
+  "error.backend.channelTelegramLinkInvalid":
+    "Telegram グループのトピック内のメッセージへのリンクを貼り付けてください(例: https://t.me/c/1234567890/12/34)。",
+  "error.backend.channelTelegramChatNotConnected": "先にコネクタでこの Telegram グループを接続してください。",
+  "error.backend.channelTelegramTopicTaken": "この Telegram トピックは別のチャンネルと連携済みです。",
+  "error.backend.channelTelegramHistoryUnavailable":
+    "Telegram のメッセージを読み込めませんでした。後でもう一度お試しください。",
 } as const satisfies PartialTranslation<typeof source>;

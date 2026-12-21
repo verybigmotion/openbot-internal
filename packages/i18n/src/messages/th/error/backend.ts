@@ -554,4 +554,10 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain} ไม่ได้ส่งคำขอเว็บฮุกไปยัง hooks.openbot.run โดยไม่เปลี่ยนแปลง ตรวจสอบพร็อกซีแล้วลองอีกครั้ง",
   "error.backend.dashboardPageChanged": "หน้าแดชบอร์ดมีการเปลี่ยนแปลง โปรดตรวจสอบแล้วลองอีกครั้ง",
+  "error.backend.channelTelegramSyncOff": "ช่องนี้ไม่ได้เชื่อมกับ Telegram",
+  "error.backend.channelTelegramLinkInvalid":
+    "วางลิงก์ไปยังข้อความในหัวข้อของกลุ่ม Telegram เช่น https://t.me/c/1234567890/12/34",
+  "error.backend.channelTelegramChatNotConnected": "เชื่อมต่อกลุ่ม Telegram นี้ในตัวเชื่อมต่อก่อน",
+  "error.backend.channelTelegramTopicTaken": "มีช่องอื่นเชื่อมกับหัวข้อ Telegram นี้แล้ว",
+  "error.backend.channelTelegramHistoryUnavailable": "โหลดข้อความ Telegram ไม่ได้ ลองอีกครั้งภายหลัง",
 } as const satisfies PartialTranslation<typeof source>;

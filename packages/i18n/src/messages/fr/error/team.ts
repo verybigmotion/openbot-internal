@@ -279,4 +279,6 @@ export const messages = {
   "error.team.remoteChatContentRequired": "Le réglage du contenu distant doit être activé ou désactivé.",
   "error.team.turnRetryUnsupported": "Ce serveur ne peut pas relancer un tour. Mettez à jour OpenBot sur le serveur.",
   "error.team.retryModelInvalid": "Le modèle du nouvel essai n’est pas valide.",
+  "error.team.membersCannotSyncTelegram":
+    "Seuls les propriétaires et les administrateurs peuvent associer un canal à Telegram.",
 } as const satisfies PartialTranslation<typeof source>;

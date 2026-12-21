@@ -527,4 +527,10 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain} 没有将 Webhook 请求原样发送到 hooks.openbot.run。请检查代理，然后重试。",
   "error.backend.dashboardPageChanged": "仪表盘页面已更改。请检查后重试。",
+  "error.backend.channelTelegramSyncOff": "此频道未与 Telegram 关联。",
+  "error.backend.channelTelegramLinkInvalid":
+    "请粘贴 Telegram 群组某个话题中一条消息的链接，例如 https://t.me/c/1234567890/12/34。",
+  "error.backend.channelTelegramChatNotConnected": "请先在连接器中连接此 Telegram 群组。",
+  "error.backend.channelTelegramTopicTaken": "另一个频道已与此 Telegram 话题关联。",
+  "error.backend.channelTelegramHistoryUnavailable": "无法加载 Telegram 消息。请稍后再试。",
 } as const satisfies PartialTranslation<typeof source>;

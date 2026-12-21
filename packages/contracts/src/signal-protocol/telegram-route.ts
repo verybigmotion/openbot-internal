@@ -26,6 +26,24 @@ export const TELEGRAM_CHAT_ID_PATTERN = /^-?[0-9]{1,20}$/u;
 
 export const TELEGRAM_BOT_ID_PATTERN = /^[0-9]{1,20}$/u;
 
+export const TELEGRAM_HISTORY_PAGE_LIMIT = 50;
+
+export const TELEGRAM_HISTORY_TEXT_LIMIT = 4_096;
+
+export const TELEGRAM_DELETED_MESSAGES_FIELD = "openbot_deleted_messages";
+
+export interface TelegramHistoryMessage {
+  messageId: number;
+  date: number;
+  editDate?: number;
+  authorId: string;
+  authorName: string;
+  isBot: boolean;
+  text: string;
+  replyToMessageId?: number;
+  files?: string[];
+}
+
 export interface TelegramRouteClaims {
   aud: typeof TELEGRAM_ROUTE_AUDIENCE;
   hid: string;
@@ -92,6 +110,12 @@ export interface TelegramCallParams {
     message_thread_id?: number;
     reply_parameters?: TelegramReplyParameters;
   };
+  getTopicHistory: {
+    chat_id: number;
+    message_thread_id: number;
+    before_message_id?: number;
+    limit: number;
+  };
 }
 
 export type TelegramCallMethod = keyof TelegramCallParams;
@@ -106,6 +130,7 @@ export const TELEGRAM_CALL_METHODS = [
   "leaveChat",
   "getFile",
   "sendDocument",
+  "getTopicHistory",
 ] as const satisfies readonly TelegramCallMethod[];
 
 export interface TelegramCallResult {
@@ -115,6 +140,8 @@ export interface TelegramCallResult {
   fileToken?: string;
   fileSize?: number;
   uploadToken?: string;
+  history?: TelegramHistoryMessage[];
+  historyBefore?: number;
 }
 
 export interface TelegramCallFailure {

@@ -1,4 +1,5 @@
 import { isIdentifier } from "../ipc-bounded-values";
+import { isChannelTelegramSync, isTelegramTopicLink } from "../ipc-chat-channels";
 import { isDynamicRecord } from "../runtime-values";
 import { CHANNEL_ROUTES } from "./channels-v1";
 import { teamRoutePathname } from "./route-pathname";
@@ -12,14 +13,35 @@ function mode(value: unknown) {
 export function channelReplyModeRequest(path: string, value: unknown): TeamProtocolV2Json | null {
   if (teamRoutePathname(path) !== CHANNEL_ROUTES.command || !isDynamicRecord(value)) return null;
   const { type, operationId, channelId } = value;
-  if (type !== "set-reply-mode") return null;
-  if (!isIdentifier(channelId) || !isIdentifier(operationId)) throw new Error("Invalid channel reply mode command.");
+  if (type !== "set-reply-mode" && type !== "set-telegram-sync" && type !== "import-telegram-history") return null;
+  if (!isIdentifier(channelId) || !isIdentifier(operationId)) throw new Error("Invalid channel command.");
+  if (type === "import-telegram-history") return { type, operationId, channelId };
+  if (type === "set-telegram-sync") return { type, operationId, channelId, link: telegramLink(value.link) };
   return { type, operationId, channelId, mode: mode(value.mode) };
 }
 
+function telegramLink(value: unknown): string | null {
+  if (value === null || isTelegramTopicLink(value)) return value;
+  throw new Error("Invalid Telegram topic link.");
+}
+
+function telegramSync(value: unknown): TeamProtocolV2Json {
+  if (!isChannelTelegramSync(value)) throw new Error("Invalid channel Telegram sync.");
+  return {
+    chatId: value.chatId,
+    topicId: value.topicId,
+    chatTitle: value.chatTitle,
+    sinceSequence: value.sinceSequence,
+  };
+}
+
 function channel(base: TeamProtocolV2Json, source: unknown): TeamProtocolV2Json {
-  if (!isDynamicRecord(base) || !isDynamicRecord(source) || source.replyMode === undefined) return base;
-  return { ...base, replyMode: mode(source.replyMode) };
+  if (!isDynamicRecord(base) || !isDynamicRecord(source)) return base;
+  return {
+    ...base,
+    ...(source.replyMode === undefined ? {} : { replyMode: mode(source.replyMode) }),
+    ...(source.telegramSync === undefined ? {} : { telegramSync: telegramSync(source.telegramSync) }),
+  };
 }
 
 export function withChannelReplyMode(path: string, base: TeamProtocolV2Json, source: unknown): TeamProtocolV2Json {

@@ -694,6 +694,8 @@
         "REMOTE_SIGNAL_HOMES": "",
         "REMOTE_AUTH_WEBHOOK_URL": "https://signal.openbot.appscale.team/internal/auth-events",
         "REMOTE_AUTH_WEBHOOK_URLS": "",
+        "TELEGRAM_BOT_ID": "9147662174",
+        "TELEGRAM_BOT_USERNAME": "appscale_openbot",
         "SIGNAL_ENTRY_ZONE_ID": "",
         "HOSTED_SERVERS_ENABLED": "false",
         "CF_ACCESS_TEAM_DOMAIN": "",

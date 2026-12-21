@@ -758,6 +758,10 @@ export function telegramWebhookSecret(webhookSecret: string, botId: string): str
   return createHmac("sha256", webhookSecret).update(`telegram-webhook:${botId}`).digest("base64url");
 }
 
+export function telegramMtprotoSecret(webhookSecret: string, botId: string): string {
+  return createHmac("sha256", webhookSecret).update(`telegram-mtproto:${botId}`).digest("base64url");
+}
+
 export function verifyTelegramWebhookSecret(actual: string, expected: string): boolean {
   const actualBytes = Buffer.from(actual);
   const expectedBytes = Buffer.from(expected);

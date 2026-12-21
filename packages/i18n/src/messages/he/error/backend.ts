@@ -568,4 +568,10 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain} לא שולח בקשות Webhook ללא שינוי אל hooks.openbot.run. בדוק את הפרוקסי, ונסה שוב.",
   "error.backend.dashboardPageChanged": "דף לוח הבקרה השתנה. יש לבדוק אותו ולנסות שוב.",
+  "error.backend.channelTelegramSyncOff": "הערוץ הזה לא מקושר ל-Telegram.",
+  "error.backend.channelTelegramLinkInvalid":
+    "הדביקו קישור להודעה בנושא של קבוצת Telegram, למשל https://t.me/c/1234567890/12/34.",
+  "error.backend.channelTelegramChatNotConnected": "קודם חברו את קבוצת Telegram הזו במחברים.",
+  "error.backend.channelTelegramTopicTaken": "ערוץ אחר כבר מקושר לנושא הזה ב-Telegram.",
+  "error.backend.channelTelegramHistoryUnavailable": "לא ניתן לטעון את ההודעות מ-Telegram. נסו שוב מאוחר יותר.",
 } as const satisfies PartialTranslation<typeof source>;

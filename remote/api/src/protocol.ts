@@ -6,6 +6,7 @@ import {
 } from "@openbot/contracts/signal-protocol/messages";
 import {
   TELEGRAM_BOT_ID_PATTERN,
+  TELEGRAM_HISTORY_PAGE_LIMIT,
   TELEGRAM_TEXT_LIMIT,
   type TelegramCallMethod,
   type TelegramCallParams,
@@ -130,6 +131,12 @@ const telegramCallParamsSchemas = {
     message_thread_id: telegramMessageIdSchema.optional(),
     reply_parameters: telegramReplyParametersSchema.optional(),
   }),
+  getTopicHistory: z.strictObject({
+    chat_id: telegramChatIdSchema,
+    message_thread_id: telegramMessageIdSchema,
+    before_message_id: telegramMessageIdSchema.optional(),
+    limit: z.int().min(1).max(TELEGRAM_HISTORY_PAGE_LIMIT),
+  }),
 } satisfies { [Method in TelegramCallMethod]: z.ZodType<TelegramCallParams[Method]> };
 const telegramCall = <Method extends TelegramCallMethod>(method: Method) =>
   z.object({
@@ -150,6 +157,7 @@ const telegramCallSchema = z.discriminatedUnion("method", [
   telegramCall("leaveChat"),
   telegramCall("getFile"),
   telegramCall("sendDocument"),
+  telegramCall("getTopicHistory"),
 ]);
 
 const signalClientMessageSchema = z.discriminatedUnion("type", [

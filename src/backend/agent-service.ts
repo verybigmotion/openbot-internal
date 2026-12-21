@@ -425,7 +425,7 @@ import { type AgentThreadRecord, AgentThreadStore } from "./agent-threads/agent-
 import { AgentWaitStore } from "./agent-waits/agent-wait-store";
 import { AgentWaits } from "./agent-waits/agent-waits";
 import { automationRunCommand } from "./automation-command";
-import { channelSync, toChannelOperationError } from "./channel-effects";
+import { type ChannelOperationError, channelSync, toChannelOperationError } from "./channel-effects";
 import { type ChannelImageFile, ChannelImages } from "./channel-images";
 import { ChannelRequestReturns } from "./channel-request-returns";
 import { ChannelRoutineScheduler } from "./channel-routine-scheduler";
@@ -555,6 +555,12 @@ interface AgentServiceEvents {
   geminiLive: [event: GeminiLiveEvent, memberId: string | null];
 }
 
+export interface ChannelTelegramPort {
+  chat(chatId: string, topicId: number, channelId: string): { title: string } | "taken" | null;
+  importHistory(channelId: string): Effect.Effect<void, ChannelOperationError>;
+  changed(channelId: string): void;
+}
+
 export interface AgentServiceOptions {
   store: AgentStore;
   mailbox: MailboxStore;
@@ -648,6 +654,7 @@ export interface AgentServiceOptions {
   extraRoutineSources?: () => Iterable<RoutineDueSource>;
   channelPersonAgentLevel?: (personId: string, agentId: string) => AgentAccessLevel;
   channelRemotePerson?: (personId: string) => boolean;
+  channelTelegram?: ChannelTelegramPort;
   deleteWithRevokedApproval?: (
     agentId: string,
     remove: () => Effect.Effect<void, AgentRemovalFailed>,
@@ -2118,7 +2125,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           this.#routineTimer.arm();
         }
         this.#emit({ type: "channels-changed", channelId, revision });
+        options.channelTelegram?.changed(channelId);
       },
+      ...(options.channelTelegram
+        ? {
+            telegramChat: (chatId: string, topicId: number, channelId: string) =>
+              options.channelTelegram?.chat(chatId, topicId, channelId) ?? null,
+            importTelegramHistory: (channelId: string) =>
+              options.channelTelegram?.importHistory(channelId) ?? Effect.void,
+          }
+        : {}),
       memoriesChanged: (channelId) => this.#emit({ type: "channel-memories-changed", channelId }),
       ...(options.channelPersonAgentLevel ? { personAgentLevel: options.channelPersonAgentLevel } : {}),
       ...(options.channelRemotePerson ? { remotePerson: options.channelRemotePerson } : {}),

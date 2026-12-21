@@ -81,6 +81,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "الرد فقط عند الإشارة",
   "channel.settings.mentionsOnlyDescription":
     "يرد الوكلاء على رسالة فقط عندما تشير إليهم بـ @ أو ترد على إحدى رسائلهم. تبقى الرسائل الأخرى في الدردشة بلا رد.",
+  "channel.telegram.label": "موضوع Telegram",
+  "channel.telegram.linkHelp":
+    "الصق رابط رسالة في موضوع داخل مجموعة Telegram، مثلًا https://t.me/c/1234567890/12/34. اربط المجموعة أولًا في الموصلات. تصل رسائل الموضوع إلى هذه القناة، وتذهب ردود الوكلاء إلى الموضوع.",
+  "channel.telegram.connect": "ربط",
+  "channel.telegram.connected": "مرتبطة بالموضوع {topic} في {chat}.",
+  "channel.telegram.imported": "تم تحميل آخر رسائل الموضوع.",
+  "channel.telegram.import": "تحميل 100 رسالة",
+  "channel.telegram.disconnect": "إلغاء الربط",
   "channel.settings.browser": "المتصفح",
   "channel.settings.browserEveryone": "كل الأعضاء",
   "channel.settings.browserNone": "لا أحد",

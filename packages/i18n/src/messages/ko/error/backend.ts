@@ -586,4 +586,10 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain}이(가) 웹훅 요청을 변경하지 않고 hooks.openbot.run으로 보내지 않습니다. 프록시를 확인한 후 다시 시도하세요.",
   "error.backend.dashboardPageChanged": "대시보드 페이지가 변경되었습니다. 확인하고 다시 시도하세요.",
+  "error.backend.channelTelegramSyncOff": "이 채널은 Telegram과 연결되어 있지 않습니다.",
+  "error.backend.channelTelegramLinkInvalid":
+    "Telegram 그룹의 주제에 있는 메시지 링크를 붙여 넣으세요. 예: https://t.me/c/1234567890/12/34.",
+  "error.backend.channelTelegramChatNotConnected": "먼저 커넥터에서 이 Telegram 그룹을 연결하세요.",
+  "error.backend.channelTelegramTopicTaken": "이 Telegram 주제는 이미 다른 채널과 연결되어 있습니다.",
+  "error.backend.channelTelegramHistoryUnavailable": "Telegram 메시지를 불러오지 못했습니다. 나중에 다시 시도하세요.",
 } as const satisfies PartialTranslation<typeof source>;

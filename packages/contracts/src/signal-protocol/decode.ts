@@ -20,8 +20,11 @@ import {
 import {
   TELEGRAM_BOT_ID_PATTERN,
   TELEGRAM_CHAT_ID_PATTERN,
+  TELEGRAM_HISTORY_PAGE_LIMIT,
+  TELEGRAM_HISTORY_TEXT_LIMIT,
   TELEGRAM_UPDATE_BYTES_LIMIT,
   type TelegramCallResult,
+  type TelegramHistoryMessage,
 } from "./telegram-route";
 import type { RemoteClientRole } from "./ticket";
 import { decodeWatchRelayHttpRequest } from "./watch-relay";
@@ -336,7 +339,37 @@ function telegramResult(value: unknown): TelegramCallResult {
     ...(value.fileToken === undefined ? {} : { fileToken: identifier(value.fileToken) }),
     ...(value.fileSize === undefined ? {} : { fileSize: retryNumber(value.fileSize) }),
     ...(value.uploadToken === undefined ? {} : { uploadToken: identifier(value.uploadToken) }),
+    ...(value.history === undefined ? {} : { history: telegramHistory(value.history) }),
+    ...(value.historyBefore === undefined ? {} : { historyBefore: retryNumber(value.historyBefore) }),
   };
+}
+
+function telegramHistory(value: unknown): TelegramHistoryMessage[] {
+  if (!Array.isArray(value) || value.length > TELEGRAM_HISTORY_PAGE_LIMIT) invalid();
+  return value.map(telegramHistoryMessage);
+}
+
+function telegramHistoryMessage(value: unknown): TelegramHistoryMessage {
+  if (!isDynamicRecord(value)) invalid();
+  const content = text(value.text);
+  if (content.length > TELEGRAM_HISTORY_TEXT_LIMIT) invalid();
+  const files = value.files === undefined ? undefined : telegramFileNames(value.files);
+  return {
+    messageId: timestamp(value.messageId),
+    date: timestamp(value.date),
+    ...(value.editDate === undefined ? {} : { editDate: timestamp(value.editDate) }),
+    authorId: text(value.authorId),
+    authorName: text(value.authorName).slice(0, 256),
+    isBot: flag(value.isBot),
+    text: content,
+    ...(value.replyToMessageId === undefined ? {} : { replyToMessageId: timestamp(value.replyToMessageId) }),
+    ...(files === undefined ? {} : { files }),
+  };
+}
+
+function telegramFileNames(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 10) invalid();
+  return value.map((name) => identifier(name).slice(0, 255));
 }
 
 function channel(value: unknown): SignalChannel {

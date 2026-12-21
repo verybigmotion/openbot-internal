@@ -73,6 +73,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "僅在被提及時回覆",
   "channel.settings.mentionsOnlyDescription":
     "只有當訊息用 @ 提及智慧體，或回覆智慧體的訊息時，智慧體才會回覆。其他訊息會留在聊天中，不會得到回覆。",
+  "channel.telegram.label": "Telegram 話題",
+  "channel.telegram.linkHelp":
+    "貼上 Telegram 群組某個話題中一條訊息的連結，例如 https://t.me/c/1234567890/12/34。請先在聯結器中連線該群組。話題中的訊息會進入此頻道，智慧體的回答會發到該話題。",
+  "channel.telegram.connect": "關聯",
+  "channel.telegram.connected": "已關聯 {chat} 中的話題 {topic}。",
+  "channel.telegram.imported": "已載入該話題的最新訊息。",
+  "channel.telegram.import": "載入 100 條訊息",
+  "channel.telegram.disconnect": "取消關聯",
   "channel.settings.browser": "瀏覽器",
   "channel.settings.browserEveryone": "所有成員",
   "channel.settings.browserNone": "無人",

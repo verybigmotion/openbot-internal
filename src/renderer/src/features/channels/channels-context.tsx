@@ -3,6 +3,7 @@ import {
   CHANNEL_REPLY_MODE_CAPABILITY,
   CHANNEL_TASK_CANCEL_CAPABILITY,
   CHANNEL_TASK_RETRY_CAPABILITY,
+  CHANNEL_TELEGRAM_SYNC_CAPABILITY,
 } from "@openbot/contracts/ipc";
 import { CHANNEL_BROWSER_CAPABILITY } from "@openbot/contracts/team-protocol/channel-browser-v1";
 import { CHANNEL_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/channel-folders-v1";
@@ -90,6 +91,7 @@ export function ChannelsProvider(props: ParentProps) {
     taskCancelSupported: () => activeServerSupportsCapability(CHANNEL_TASK_CANCEL_CAPABILITY),
     taskRetrySupported: () => activeServerSupportsCapability(CHANNEL_TASK_RETRY_CAPABILITY),
     replyModeSupported: () => activeServerSupportsCapability(CHANNEL_REPLY_MODE_CAPABILITY),
+    telegramSyncSupported: () => activeServerSupportsCapability(CHANNEL_TELEGRAM_SYNC_CAPABILITY),
     isolationSupported: () => activeServerSupportsCapability(CHANNEL_ISOLATION_CAPABILITY),
     browserSupported: () => activeServerSupportsCapability(CHANNEL_BROWSER_CAPABILITY),
     messageDeletionSupported: () => activeServerSupportsCapability(MESSAGE_DELETE_CAPABILITY),

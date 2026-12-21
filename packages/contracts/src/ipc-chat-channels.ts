@@ -12,6 +12,14 @@ export const CHANNEL_TASK_RETRY_CAPABILITY = "channel-task-retry-v1";
 export type ChannelRetryRule = "wait" | "backup" | "lead";
 export const CHANNEL_REPLY_MODE_CAPABILITY = "channel-reply-mode-v1";
 export type ChannelReplyMode = "all" | "mentions";
+export const CHANNEL_TELEGRAM_SYNC_CAPABILITY = "channel-telegram-sync-v1";
+export const CHANNEL_TELEGRAM_PERSON_PREFIX = "telegram:";
+export interface ChannelTelegramSync {
+  chatId: string;
+  topicId: number;
+  chatTitle: string;
+  sinceSequence: number;
+}
 export interface ChannelRetry {
   attempt: number;
   limit: number;
@@ -101,6 +109,7 @@ export function withBrowserMember<T extends ChannelDraft>(channel: T): T {
 export interface Channel extends ChannelDraft {
   retryRule?: ChannelRetryRule;
   replyMode?: ChannelReplyMode;
+  telegramSync?: ChannelTelegramSync;
   id: string;
   archived: boolean;
   revision: number;
@@ -216,6 +225,8 @@ export interface ChannelPage {
 export type ChannelCommand =
   | { type: "set-retry"; operationId: string; channelId: string; rule: ChannelRetryRule }
   | { type: "set-reply-mode"; operationId: string; channelId: string; mode: ChannelReplyMode }
+  | { type: "set-telegram-sync"; operationId: string; channelId: string; link: string | null }
+  | { type: "import-telegram-history"; operationId: string; channelId: string }
   | { type: "retry-now" | "pause-retry"; operationId: string; channelId: string; taskId: string; revision: number }
   | {
       type: "save";
@@ -369,12 +380,40 @@ export function isChannel(value: unknown): value is Channel {
     isIdentifier(value.id) &&
     (value.retryRule === undefined || isChannelRetryRule(value.retryRule)) &&
     (value.replyMode === undefined || isChannelReplyMode(value.replyMode)) &&
+    (value.telegramSync === undefined || isChannelTelegramSync(value.telegramSync)) &&
     typeof value.archived === "boolean" &&
     sequence(value.revision) &&
     isBoundedString(value.createdAt, 80) &&
     (value.imageUrl === undefined || value.imageUrl === null || isBoundedString(value.imageUrl, 2048)) &&
     (value.folders === undefined || isChannelFolderPaths(value.folders))
   );
+}
+
+export function isChannelTelegramSync(value: unknown): value is ChannelTelegramSync {
+  return (
+    isDynamicRecord(value) &&
+    typeof value.chatId === "string" &&
+    /^-100[0-9]{1,16}$/u.test(value.chatId) &&
+    typeof value.topicId === "number" &&
+    Number.isSafeInteger(value.topicId) &&
+    value.topicId > 0 &&
+    isBoundedString(value.chatTitle, 256) &&
+    sequence(value.sinceSequence)
+  );
+}
+
+export function isTelegramTopicLink(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 512 && parseTelegramTopicLink(value) !== null;
+}
+
+export function parseTelegramTopicLink(value: string): { chatId: string; topicId: number } | null {
+  const match =
+    /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/c\/([0-9]{1,16})\/([0-9]{1,12})(?:\/[0-9]{1,12})?\/?(?:\?.*)?$/u.exec(
+      value.trim(),
+    );
+  const topicId = Number(match?.[2]);
+  if (!match || !Number.isSafeInteger(topicId) || topicId <= 0) return null;
+  return { chatId: `-100${match[1]}`, topicId };
 }
 
 export function isChannelReplyMode(value: unknown): value is ChannelReplyMode {
@@ -643,6 +682,9 @@ export function parseChannelCommand(value: unknown): ChannelCommand {
     return { ...common, type: value.type, rule: value.rule };
   if (value.type === "set-reply-mode" && isChannelReplyMode(value.mode))
     return { ...common, type: value.type, mode: value.mode };
+  if (value.type === "set-telegram-sync" && (value.link === null || isTelegramTopicLink(value.link)))
+    return { ...common, type: value.type, link: value.link };
+  if (value.type === "import-telegram-history") return { ...common, type: value.type };
   if (
     (value.type === "retry-now" || value.type === "pause-retry") &&
     isIdentifier(value.taskId) &&

@@ -76,6 +76,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "멘션될 때만 답변",
   "channel.settings.mentionsOnlyDescription":
     "에이전트는 @로 멘션하거나 자신의 메시지에 답장한 메시지에만 답변합니다. 다른 메시지는 답변 없이 채팅에 남습니다.",
+  "channel.telegram.label": "Telegram 주제",
+  "channel.telegram.linkHelp":
+    "Telegram 그룹의 주제에 있는 메시지 링크를 붙여 넣으세요. 예: https://t.me/c/1234567890/12/34. 먼저 커넥터에서 그룹을 연결하세요. 주제의 메시지는 이 채널로 오고, 에이전트의 답변은 주제로 갑니다.",
+  "channel.telegram.connect": "연결",
+  "channel.telegram.connected": "{chat}의 주제 {topic}와 연결됨.",
+  "channel.telegram.imported": "주제의 최근 메시지를 불러왔습니다.",
+  "channel.telegram.import": "메시지 100개 불러오기",
+  "channel.telegram.disconnect": "연결 해제",
   "channel.settings.browser": "브라우저",
   "channel.settings.browserEveryone": "모든 멤버",
   "channel.settings.browserNone": "없음",

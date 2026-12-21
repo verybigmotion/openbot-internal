@@ -264,4 +264,5 @@ export const messages = {
   "error.team.turnRetryUnsupported":
     "Dieser Server kann keinen Durchgang wiederholen. Aktualisiere OpenBot auf dem Server.",
   "error.team.retryModelInvalid": "Das Modell für die Wiederholung ist ungültig.",
+  "error.team.membersCannotSyncTelegram": "Nur Inhaber und Admins können einen Kanal mit Telegram verbinden.",
 } as const satisfies PartialTranslation<typeof source>;

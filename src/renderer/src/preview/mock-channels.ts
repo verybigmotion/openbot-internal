@@ -26,6 +26,7 @@ import {
   CONTEXT_RESET_ITEM_TYPE,
   channelRoutingConversationEventItemType,
   isContextResetMarker,
+  parseTelegramTopicLink,
   withBrowserMember,
 } from "@openbot/contracts/ipc";
 import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
@@ -120,6 +121,11 @@ export function createMockChannels(
         }
       if (input.type === "set-retry") channel.retryRule = input.rule;
       if (input.type === "set-reply-mode") channel.replyMode = input.mode;
+      if (input.type === "set-telegram-sync") {
+        const target = input.link ? parseTelegramTopicLink(input.link) : null;
+        if (target) channel.telegramSync = { ...target, chatTitle: "Preview group", sinceSequence: 0 };
+        else delete channel.telegramSync;
+      }
       for (const task of work) {
         if (task.state !== "waiting" || task.retry?.at == null) continue;
         const retryNow = input.type === "retry-now";

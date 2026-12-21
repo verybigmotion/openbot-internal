@@ -652,4 +652,11 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain} sendet Webhook-Anfragen nicht unverändert an hooks.openbot.run. Prüfe den Proxy und versuche es erneut.",
   "error.backend.dashboardPageChanged": "Die Dashboard-Seite hat sich geändert. Prüfe sie und versuche es erneut.",
+  "error.backend.channelTelegramSyncOff": "Dieser Kanal ist nicht mit Telegram verbunden.",
+  "error.backend.channelTelegramLinkInvalid":
+    "Füge einen Link zu einer Nachricht in einem Thema einer Telegram-Gruppe ein, zum Beispiel https://t.me/c/1234567890/12/34.",
+  "error.backend.channelTelegramChatNotConnected": "Verbinde diese Telegram-Gruppe zuerst unter Connectors.",
+  "error.backend.channelTelegramTopicTaken": "Ein anderer Kanal ist bereits mit diesem Telegram-Thema verbunden.",
+  "error.backend.channelTelegramHistoryUnavailable":
+    "Die Telegram-Nachrichten konnten nicht geladen werden. Versuche es später erneut.",
 } as const satisfies PartialTranslation<typeof source>;

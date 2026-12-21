@@ -76,6 +76,14 @@ export const messages = {
   "channel.settings.mentionsOnly": "Alleen antwoorden bij vermelding",
   "channel.settings.mentionsOnlyDescription":
     "Agenten antwoorden alleen als een bericht ze met @ vermeldt of op een van hun berichten reageert. Andere berichten blijven zonder antwoord in de chat.",
+  "channel.telegram.label": "Telegram-onderwerp",
+  "channel.telegram.linkHelp":
+    "Plak een link naar een bericht in een onderwerp van een Telegram-groep, bijvoorbeeld https://t.me/c/1234567890/12/34. Koppel de groep eerst bij Connectors. Berichten uit het onderwerp komen in dit kanaal, en antwoorden van agents gaan naar het onderwerp.",
+  "channel.telegram.connect": "Koppelen",
+  "channel.telegram.connected": "Gekoppeld aan onderwerp {topic} in {chat}.",
+  "channel.telegram.imported": "De laatste berichten van het onderwerp zijn geladen.",
+  "channel.telegram.import": "100 berichten laden",
+  "channel.telegram.disconnect": "Ontkoppelen",
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Alle leden",
   "channel.settings.browserNone": "Niemand",

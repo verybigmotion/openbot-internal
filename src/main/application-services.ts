@@ -110,6 +110,7 @@ import { AgentThreadStore } from "../backend/agent-threads/agent-thread-store";
 import { type BrowserAgentChat, BrowserHost } from "../backend/browser-host";
 import { BrowserProfileStore } from "../backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../backend/browser-profiles/browser-proxy-store";
+import { channelFailure } from "../backend/channel-effects";
 import { agentLaunchPath } from "../backend/cli";
 import { createConversationSearch } from "../backend/conversation-search";
 import { type CrmHandle, createCrm } from "../backend/crm/crm";
@@ -131,6 +132,7 @@ import { MessagingOperationFailed, MessagingService } from "../backend/messaging
 import type { MessagingPostFailure } from "../backend/messaging/messaging-threads";
 import { SlackConnectFailed, toSlackConnectFailed } from "../backend/messaging/slack/slack-connect";
 import { slackDriver } from "../backend/messaging/slack/slack-driver";
+import { TelegramChannelSync } from "../backend/messaging/telegram/telegram-channel-sync";
 import { telegramDriver } from "../backend/messaging/telegram/telegram-driver";
 import { whatsAppDriver } from "../backend/messaging/whatsapp/whatsapp-driver";
 import { WhatsAppRuntime } from "../backend/messaging/whatsapp/whatsapp-runtime";
@@ -2768,7 +2770,16 @@ export async function createApplicationServices({
     cipher: secretCipher,
   });
   await runCauseEffect(geminiLiveKeys.load());
+  const channelTelegram: { sync: TelegramChannelSync | null } = { sync: null };
   const service: AgentService = new AgentService({
+    channelTelegram: {
+      chat: (chatId, topicId, channelId) => channelTelegram.sync?.chatFor(chatId, topicId, channelId) ?? null,
+      importHistory: (channelId) =>
+        channelTelegram.sync
+          ? channelTelegram.sync.importHistory(channelId)
+          : Effect.fail(channelFailure(new Error(sourceText("error.backend.channelTelegramChatNotConnected")))),
+      changed: (channelId) => channelTelegram.sync?.channelChanged(channelId),
+    },
     store,
     mailbox,
     browser,
@@ -3587,6 +3598,28 @@ export async function createApplicationServices({
     issueGitHubRoute: (hostId) => githubRelay.issueRoute(hostId),
     openLink,
   });
+  channelTelegram.sync = new TelegramChannelSync({
+    channels: {
+      list: () => service.channels.store.ids().map((channelId) => service.channels.store.get(channelId)),
+      get: (channelId) => (service.channels.store.exists(channelId) ? service.channels.store.get(channelId) : null),
+      recent: (channelId, limit) => ({
+        messages: service.channels.store.messages(channelId, undefined, limit),
+        tasks: service.channels.store.tasks(channelId),
+      }),
+      messages: (channelId, messageIds) => service.channels.store.messagesById(channelId, messageIds),
+      receive: (input) => service.channels.receiveExternal(input),
+      edit: (channelId, messageId, authorId, text) =>
+        service.channels.editExternal(channelId, messageId, authorId, text),
+      remove: (channelId, messageId) =>
+        service.channels.deleteMessage({ channelId, messageId }, { memberId: null, deleteAny: true }),
+    },
+    telegram: () => messaging.telegramGateway(),
+    chat: (chatId) => messaging.telegramChat(chatId),
+    path: join(workspaceData, "openbot-telegram-channel-sync-v1.json"),
+  });
+  messaging.setTelegramChannelSync((botId, chatId, update) =>
+    channelTelegram.sync ? channelTelegram.sync.deliver(botId, chatId, update) : Effect.succeed(false),
+  );
   githubConnector.onAgentAccessChanged(() => {
     service.followUps.reconcile();
     void runCauseEffect(service.notifyGitHubConnectorChanged()).catch((error) =>

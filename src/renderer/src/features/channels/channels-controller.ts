@@ -55,6 +55,7 @@ export interface ChannelsEnvironment {
   taskCancelSupported: () => boolean;
   taskRetrySupported: () => boolean;
   replyModeSupported: () => boolean;
+  telegramSyncSupported: () => boolean;
   isolationSupported: () => boolean;
   browserSupported: () => boolean;
   pictureSupported: () => boolean;
@@ -729,6 +730,16 @@ export function createChannelsController(env: ChannelsEnvironment) {
                 operationId: crypto.randomUUID(),
                 mode: mentionsOnly ? "mentions" : "all",
               }),
+          }
+        : undefined,
+    telegramSyncSettings: (channel: Channel) =>
+      supported() && env.telegramSyncSupported() && env.deletesAnyMessage() && !channel.archived
+        ? {
+            sync: channel.telegramSync ?? null,
+            onLink: (link: string | null) =>
+              command({ type: "set-telegram-sync", channelId: channel.id, operationId: crypto.randomUUID(), link }),
+            onImport: () =>
+              command({ type: "import-telegram-history", channelId: channel.id, operationId: crypto.randomUUID() }),
           }
         : undefined,
     isolationSupported: () => supported() && env.isolationSupported(),
