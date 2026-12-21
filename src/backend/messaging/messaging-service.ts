@@ -1190,13 +1190,13 @@ export class MessagingService {
     return this.#ingress?.telegram ?? null;
   }
 
-  telegramChat(chatId: string): { botId: string; title: string } | null {
+  telegramChat(chatId: string): { botId: string; botUsername: string; title: string } | null {
     const record = this.#threads.store.connectionForWorkspace("telegram", chatId);
     if (!record || record.lastErrorCode === "removed") return null;
     const values = this.#credentials.get(record.connectionId);
     const botId = values?.botId;
     if (!botId) return null;
-    return { botId, title: values.chatTitle || chatId };
+    return { botId, botUsername: values.botUsername ?? "", title: values.chatTitle || chatId };
   }
 
   readonly #deliverTelegram = Effect.fn("MessagingService.deliverTelegram")(function* (

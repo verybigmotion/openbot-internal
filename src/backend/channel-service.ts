@@ -188,6 +188,7 @@ interface ChannelHandoffCommand {
 type ChannelExternalSendCommand = Extract<ChannelCommand, { type: "send" }> & {
   messageId: string;
   quiet: boolean;
+  route: boolean;
   createdAt?: string;
 };
 
@@ -199,6 +200,7 @@ export interface ChannelExternalMessage {
   text: string;
   replyToMessageId: string | null;
   quiet: boolean;
+  route: boolean;
   createdAt?: string;
 }
 
@@ -326,6 +328,7 @@ export class ChannelService {
           attachmentDraftIds: [],
           messageId: input.messageId,
           quiet: input.quiet,
+          route: input.route,
           ...(input.createdAt ? { createdAt: input.createdAt } : {}),
         },
         input.actor,
@@ -976,7 +979,7 @@ export class ChannelService {
         const allTasks = yield* channelSync(() => this.store.tasks(current.id));
         const open = allTasks.filter((task) => !terminal(task));
         const eligible = this.eligibleMembers(current).filter((agentId) => !unusableBy(actor, agentId));
-        const mentionsOnly = current.replyMode === "mentions";
+        const mentionsOnly = "route" in command ? !command.route : current.replyMode === "mentions";
         const recipients = mentionsOnly
           ? this.#mentionedAnywhere(eligible, text, command.recipientAgentId)
           : this.#recipients(eligible, text, command.recipientAgentId);

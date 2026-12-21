@@ -71,7 +71,7 @@ export interface TelegramChannelSyncChannels {
 export interface TelegramChannelSyncOptions {
   channels: TelegramChannelSyncChannels;
   telegram(): TelegramGateway | null;
-  chat(chatId: string): { botId: string; title: string } | null;
+  chat(chatId: string): { botId: string; botUsername: string; title: string } | null;
   path: string | null;
 }
 
@@ -84,6 +84,7 @@ interface InboundMessage {
   replyToMessageId: number | null;
   date: number;
   edited: boolean;
+  addressesBot: boolean;
 }
 
 export class TelegramChannelSync {
@@ -124,7 +125,7 @@ export class TelegramChannelSync {
       yield* this.#lock.withPermit(this.#removeDeleted(chatId, deleted));
       return true;
     }
-    const inbound = inboundMessage(update, chatId, botId);
+    const inbound = inboundMessage(update, chatId, botId, this.#options.chat(chatId)?.botUsername ?? "");
     if (!inbound) return false;
     const channel = this.#syncedChannel(chatId, inbound.topicId);
     if (!channel) return false;
@@ -202,6 +203,7 @@ export class TelegramChannelSync {
             replyToMessageId: message.replyToMessageId ?? null,
             date: message.date,
             edited: false,
+            addressesBot: false,
             quiet: true,
           }),
         { discard: true },
@@ -245,6 +247,7 @@ export class TelegramChannelSync {
       text: inbound.text,
       replyToMessageId: replyTo && this.#options.channels.messages(channel.id, [replyTo]).length ? replyTo : null,
       quiet: inbound.quiet === true,
+      route: inbound.addressesBot,
       createdAt: new Date(inbound.date * 1_000).toISOString(),
     });
     map.inbound.set(inbound.messageId, messageId);
@@ -516,7 +519,12 @@ function deletedMessageIds(update: DynamicRecord, chatId: string): number[] | nu
   return Array.isArray(deleted.message_ids) ? deleted.message_ids.filter(isNumber) : null;
 }
 
-function inboundMessage(update: DynamicRecord, chatId: string, botId: string): InboundMessage | null {
+function inboundMessage(
+  update: DynamicRecord,
+  chatId: string,
+  botId: string,
+  botUsername: string,
+): InboundMessage | null {
   const edited = isDynamicRecord(update.edited_message);
   const message = edited ? update.edited_message : update.message;
   if (!isDynamicRecord(message) || !isDynamicRecord(message.chat) || String(message.chat.id) !== chatId) return null;
@@ -536,6 +544,7 @@ function inboundMessage(update: DynamicRecord, chatId: string, botId: string): I
       ? reply.message_id
       : null;
   const senderChat = isDynamicRecord(message.sender_chat) ? message.sender_chat : null;
+  const repliesToBot = reply !== null && isDynamicRecord(reply.from) && String(reply.from.id) === botId;
   return {
     messageId: message.message_id,
     topicId,
@@ -545,7 +554,13 @@ function inboundMessage(update: DynamicRecord, chatId: string, botId: string): I
     replyToMessageId: replyId,
     date: isNumber(message.edit_date) ? message.edit_date : message.date,
     edited,
+    addressesBot: repliesToBot || mentionsBot(text, botUsername),
   };
+}
+
+function mentionsBot(text: string, botUsername: string): boolean {
+  if (!/^[A-Za-z0-9_]+$/u.test(botUsername)) return false;
+  return new RegExp(`@${botUsername}(?![A-Za-z0-9_])`, "iu").test(text);
 }
 
 function fileNames(message: DynamicRecord): string[] {
