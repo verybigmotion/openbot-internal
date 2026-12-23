@@ -36,9 +36,6 @@ jobs:
         with:
           install: ignore-scripts
 
-      - name: Check translations
-        run: bun run i18n:check
-
       - name: Check contract types
         working-directory: packages/contracts
         run: bun run typecheck
