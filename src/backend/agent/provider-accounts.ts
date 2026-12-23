@@ -242,6 +242,7 @@ export class ProviderAccounts {
               ? sourceText("status.provider.accountRemovesAfterTurn")
               : (state?.message ?? null),
             ...(this.#usesKeyLogin(account) ? { usesApiKey: true } : {}),
+            ...(this.#ownModels(account) ? { ownModels: true as const } : {}),
             ...(models ? { models: structuredClone(models) } : {}),
           };
         }),
@@ -1167,6 +1168,11 @@ export class ProviderAccounts {
 
   #ownKey(account: StoredProviderAccount): string | null {
     return homeSupport(account.provider)?.keyAccount ? this.#host.accountKey(account.provider, account.id) : null;
+  }
+
+  #ownModels(account: StoredProviderAccount): boolean {
+    const key = this.#ownKey(account);
+    return key !== null && homeSupport(account.provider)?.keyAccount?.ownModels?.(key) === true;
   }
 
   #usesKeyLogin(account: StoredProviderAccount): boolean {

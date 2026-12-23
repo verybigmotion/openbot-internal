@@ -52,7 +52,7 @@ export const providerAccountWire = fields(
     state: string(64),
     message: nullable(string(PROVIDER_ACCOUNTS_MESSAGE_LIMIT)),
   },
-  { usesApiKey: boolean },
+  { usesApiKey: boolean, ownModels: boolean },
 );
 
 const window = fields({ usedPercent: finite, windowDurationMins: nullable(count), resetsAt: nullable(finite) });

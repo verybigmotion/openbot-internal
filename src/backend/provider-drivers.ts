@@ -90,7 +90,7 @@ import {
 } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
-import { grokKeyEnvironment, prepareGrokKeyHome } from "./grok-kie-models";
+import { grokKeyEnvironment, isXaiKey, prepareGrokKeyHome } from "./grok-kie-models";
 import { hermesSettingsEnvironment } from "./hermes-settings";
 import { carryKimiSignIn, kimiCodeCarriedSessionId } from "./kimi-code-carry-over";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
@@ -227,6 +227,7 @@ export interface ProviderHomeAccountSupport {
     ) => Effect.Effect<boolean, { readonly cause: unknown }>;
     readonly environment?: (key: string) => Readonly<Record<string, string>>;
     readonly prepareHome?: (key: string, home: string) => Effect.Effect<void>;
+    readonly ownModels?: (key: string) => boolean;
   };
   supports?(cli: AgentCliInfo): boolean;
   readonly usageLeavesSession?: boolean;
@@ -988,6 +989,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         checkKey: checkGrokApiKey,
         environment: grokKeyEnvironment,
         prepareHome: prepareGrokKeyHome,
+        ownModels: (key) => !isXaiKey(key),
       },
     },
     signInFiles: () => [grokSignInFile()],

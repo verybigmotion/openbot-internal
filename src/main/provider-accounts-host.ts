@@ -239,6 +239,7 @@ function accountChangeKeys(
           account.state,
           account.message,
           account.usesApiKey === true,
+          account.ownModels === true,
         ]),
       ]),
       assigned,

@@ -2314,7 +2314,7 @@ export class ProviderRuntime implements ProviderPort {
   }
 
   #extraModels(provider: AgentProvider, account: ProviderAccountStatus): ProviderAccountStatus {
-    if (!account.models) return account;
+    if (!account.models || account.ownModels) return account;
     const models = account.models.filter((model) => !this.#modelCatalog.lists(provider, model.id));
     return { ...account, models };
   }

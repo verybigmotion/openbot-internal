@@ -352,8 +352,10 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   };
   const entryModelOptions = (key: RailKey): ClientAgentModelOption[] => {
     const rail = railOf(key);
+    const account = entryAccount(key)?.account;
+    if (account?.ownModels) return account.models ?? [];
     const shared = railModelOptions(rail);
-    const own = entryAccount(key)?.account.models ?? (key === rail ? (railPool(rail)?.models ?? []) : []);
+    const own = account?.models ?? (key === rail ? (railPool(rail)?.models ?? []) : []);
     const listed = new Set(shared.map((option) => option.id));
     const added = own.filter((option) => {
       if (listed.has(option.id)) return false;
