@@ -217,6 +217,12 @@ export const messages = {
     "Gemini שומר את המפתח במחשב הזה עבור החשבון הזה בלבד. Google מחייבת כל בקשה במפתח, ולא בתוכנית Google AI. שאר החשבונות שלך לא משתנים.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini שומר את המפתח במארח עבור החשבון הזה בלבד. Google מחייבת כל בקשה במפתח, ולא בתוכנית Google AI. שאר החשבונות שלך לא משתנים.",
+  "provider.grokKey.title": "מפתח API של xAI או kie.ai",
+  "provider.grokKey.label": "מפתח API של xAI או kie.ai",
+  "provider.grokAccountKey.description":
+    "Grok שומר את המפתח במחשב הזה עבור החשבון הזה בלבד. מפתח שמתחיל ב-xai- משתמש ב-xAI. מפתח אחר משתמש ב-kie.ai, ו-Grok טוען את מודלי Grok מ-kie.ai. שאר החשבונות שלך לא משתנים.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok שומר את המפתח במארח עבור החשבון הזה בלבד. מפתח שמתחיל ב-xai- משתמש ב-xAI. מפתח אחר משתמש ב-kie.ai, ו-Grok טוען את מודלי Grok מ-kie.ai. שאר החשבונות שלך לא משתנים.",
   "provider.cursorKey.title": "מפתח Cursor API",
   "provider.cursorKey.description":
     "כל חשבון Cursor אחרי הראשון משתמש במפתח API. יש ליצור מפתח בלוח הבקרה של Cursor, תחת Integrations, ולהדביק אותו כאן. המפתח נשמר במחשב הזה.",

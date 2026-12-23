@@ -231,6 +231,12 @@ export const messages = {
     "Gemini zapisuje klucz na tym komputerze tylko dla tego konta. Google nalicza opłatę za każde żądanie na klucz, a nie na plan Google AI. Twoje inne konta się nie zmieniają.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini zapisuje klucz na hoście tylko dla tego konta. Google nalicza opłatę za każde żądanie na klucz, a nie na plan Google AI. Twoje inne konta się nie zmieniają.",
+  "provider.grokKey.title": "Klucz API xAI lub kie.ai",
+  "provider.grokKey.label": "Klucz API xAI lub kie.ai",
+  "provider.grokAccountKey.description":
+    "Grok zapisuje klucz na tym komputerze tylko dla tego konta. Klucz, który zaczyna się od xai-, używa xAI. Inny klucz używa kie.ai, a Grok wczytuje modele Grok z kie.ai. Twoje inne konta się nie zmieniają.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok zapisuje klucz na hoście tylko dla tego konta. Klucz, który zaczyna się od xai-, używa xAI. Inny klucz używa kie.ai, a Grok wczytuje modele Grok z kie.ai. Twoje inne konta się nie zmieniają.",
   "provider.cursorKey.title": "Klucz API Cursor",
   "provider.cursorKey.description":
     "Każde konto Cursor po pierwszym używa klucza API. Utwórz klucz w panelu Cursor, w sekcji Integrations, i wklej go tutaj. Klucz jest zapisywany na tym komputerze.",

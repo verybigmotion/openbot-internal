@@ -224,6 +224,12 @@ export const messages = {
     "Gemini anahtarı yalnızca bu hesap için bu bilgisayara kaydeder. Google her isteği bir Google AI planına değil, anahtara faturalandırır. Diğer hesaplarınız değişmez.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini anahtarı yalnızca bu hesap için ana makineye kaydeder. Google her isteği bir Google AI planına değil, anahtara faturalandırır. Diğer hesaplarınız değişmez.",
+  "provider.grokKey.title": "xAI veya kie.ai API anahtarı",
+  "provider.grokKey.label": "xAI veya kie.ai API anahtarı",
+  "provider.grokAccountKey.description":
+    "Grok anahtarı yalnızca bu hesap için bu bilgisayara kaydeder. xai- ile başlayan bir anahtar xAI kullanır. Başka bir anahtar kie.ai kullanır ve Grok, kie.ai'deki Grok modellerini yükler. Diğer hesaplarınız değişmez.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok anahtarı yalnızca bu hesap için ana makineye kaydeder. xai- ile başlayan bir anahtar xAI kullanır. Başka bir anahtar kie.ai kullanır ve Grok, kie.ai'deki Grok modellerini yükler. Diğer hesaplarınız değişmez.",
   "provider.cursorKey.title": "Cursor API anahtarı",
   "provider.cursorKey.description":
     "İlkinden sonraki her Cursor hesabı bir API anahtarı kullanır. Cursor panelinde, Integrations bölümünde bir anahtar oluşturun ve buraya yapıştırın. Anahtar bu bilgisayara kaydedilir.",

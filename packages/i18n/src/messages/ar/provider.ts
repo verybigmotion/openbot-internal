@@ -235,6 +235,12 @@ export const messages = {
     "يحفظ Gemini المفتاح على هذا الكمبيوتر لهذا الحساب فقط. تحتسب Google كل طلب على المفتاح، لا على خطة Google AI. لا تتغير حساباتك الأخرى.",
   "provider.geminiAccountKey.descriptionHost":
     "يحفظ Gemini المفتاح على المضيف لهذا الحساب فقط. تحتسب Google كل طلب على المفتاح، لا على خطة Google AI. لا تتغير حساباتك الأخرى.",
+  "provider.grokKey.title": "مفتاح API من xAI أو kie.ai",
+  "provider.grokKey.label": "مفتاح API من xAI أو kie.ai",
+  "provider.grokAccountKey.description":
+    "يحفظ Grok المفتاح على هذا الكمبيوتر لهذا الحساب فقط. المفتاح الذي يبدأ بـ xai- يستخدم xAI. أي مفتاح آخر يستخدم kie.ai، ويحمّل Grok نماذج Grok من kie.ai. لا تتغير حساباتك الأخرى.",
+  "provider.grokAccountKey.descriptionHost":
+    "يحفظ Grok المفتاح على المضيف لهذا الحساب فقط. المفتاح الذي يبدأ بـ xai- يستخدم xAI. أي مفتاح آخر يستخدم kie.ai، ويحمّل Grok نماذج Grok من kie.ai. لا تتغير حساباتك الأخرى.",
   "provider.cursorKey.title": "مفتاح Cursor API",
   "provider.cursorKey.description":
     "كل حساب Cursor بعد الأول يستخدم مفتاح API. أنشئ مفتاحًا في لوحة تحكم Cursor ضمن Integrations، ثم الصقه هنا. يُحفظ المفتاح على هذا الحاسوب.",

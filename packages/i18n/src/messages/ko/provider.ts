@@ -214,6 +214,12 @@ export const messages = {
     "Gemini는 이 계정 전용으로 키를 이 컴퓨터에 저장해요. Google는 각 요청을 Google AI 요금제가 아닌 키에 청구해요. 다른 계정은 바뀌지 않아요.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini는 이 계정 전용으로 키를 호스트에 저장해요. Google는 각 요청을 Google AI 요금제가 아닌 키에 청구해요. 다른 계정은 바뀌지 않아요.",
+  "provider.grokKey.title": "xAI 또는 kie.ai API 키",
+  "provider.grokKey.label": "xAI 또는 kie.ai API 키",
+  "provider.grokAccountKey.description":
+    "Grok는 이 계정 전용으로 키를 이 컴퓨터에 저장해요. xai-로 시작하는 키는 xAI를 사용해요. 다른 키는 kie.ai를 사용하고, Grok는 kie.ai의 Grok 모델을 불러와요. 다른 계정은 바뀌지 않아요.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok는 이 계정 전용으로 키를 호스트에 저장해요. xai-로 시작하는 키는 xAI를 사용해요. 다른 키는 kie.ai를 사용하고, Grok는 kie.ai의 Grok 모델을 불러와요. 다른 계정은 바뀌지 않아요.",
   "provider.cursorKey.title": "Cursor API 키",
   "provider.cursorKey.description":
     "두 번째부터의 Cursor 계정은 API 키를 사용해요. Cursor 대시보드의 Integrations에서 키를 만들어 여기에 붙여넣으세요. 키는 이 컴퓨터에 저장돼요.",

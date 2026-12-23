@@ -212,6 +212,12 @@ export const messages = {
     "Gemini 將金鑰儲存在這台電腦上，僅供此帳號使用。Google 按金鑰對每個請求計費，而不是按 Google AI 方案。其他帳號不受影響。",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini 將金鑰儲存在主機上，僅供此帳號使用。Google 按金鑰對每個請求計費，而不是按 Google AI 方案。其他帳號不受影響。",
+  "provider.grokKey.title": "xAI 或 kie.ai API 金鑰",
+  "provider.grokKey.label": "xAI 或 kie.ai API 金鑰",
+  "provider.grokAccountKey.description":
+    "Grok 將金鑰儲存在這台電腦上，僅供此帳號使用。以 xai- 開頭的金鑰使用 xAI。其他金鑰使用 kie.ai，Grok 會載入 kie.ai 的 Grok 模型。其他帳號不受影響。",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok 將金鑰儲存在主機上，僅供此帳號使用。以 xai- 開頭的金鑰使用 xAI。其他金鑰使用 kie.ai，Grok 會載入 kie.ai 的 Grok 模型。其他帳號不受影響。",
   "provider.cursorKey.title": "Cursor API 金鑰",
   "provider.cursorKey.description":
     "第一個之後的每個 Cursor 帳號都使用 API 金鑰。在 Cursor 控制台的 Integrations 中建立金鑰，然後貼上到這裡。金鑰儲存在這台電腦上。",

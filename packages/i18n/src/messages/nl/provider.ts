@@ -207,6 +207,12 @@ export const messages = {
     "Gemini bewaart de sleutel op deze computer, alleen voor dit account. Google rekent elk verzoek af op de sleutel, niet op een Google AI-abonnement. Je andere accounts veranderen niet.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini bewaart de sleutel op de host, alleen voor dit account. Google rekent elk verzoek af op de sleutel, niet op een Google AI-abonnement. Je andere accounts veranderen niet.",
+  "provider.grokKey.title": "API-sleutel van xAI of kie.ai",
+  "provider.grokKey.label": "API-sleutel van xAI of kie.ai",
+  "provider.grokAccountKey.description":
+    "Grok bewaart de sleutel op deze computer, alleen voor dit account. Een sleutel die met xai- begint, gebruikt xAI. Een andere sleutel gebruikt kie.ai, en Grok laadt de Grok-modellen van kie.ai. Je andere accounts veranderen niet.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok bewaart de sleutel op de host, alleen voor dit account. Een sleutel die met xai- begint, gebruikt xAI. Een andere sleutel gebruikt kie.ai, en Grok laadt de Grok-modellen van kie.ai. Je andere accounts veranderen niet.",
   "provider.cursorKey.title": "Cursor-API-sleutel",
   "provider.cursorKey.description":
     "Elk Cursor-account na het eerste gebruikt een API-sleutel. Maak een sleutel in het Cursor-dashboard, onder Integrations, en plak die hier. De sleutel wordt op deze computer opgeslagen.",

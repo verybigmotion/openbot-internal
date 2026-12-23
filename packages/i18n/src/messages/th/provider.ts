@@ -209,6 +209,12 @@ export const messages = {
     "Gemini จะบันทึกคีย์ไว้บนคอมพิวเตอร์เครื่องนี้สำหรับบัญชีนี้เท่านั้น Google จะเรียกเก็บค่าคำขอแต่ละครั้งจากคีย์ ไม่ใช่จากแพ็กเกจ Google AI บัญชีอื่นของคุณจะไม่เปลี่ยนแปลง",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini จะบันทึกคีย์ไว้บนโฮสต์สำหรับบัญชีนี้เท่านั้น Google จะเรียกเก็บค่าคำขอแต่ละครั้งจากคีย์ ไม่ใช่จากแพ็กเกจ Google AI บัญชีอื่นของคุณจะไม่เปลี่ยนแปลง",
+  "provider.grokKey.title": "คีย์ API ของ xAI หรือ kie.ai",
+  "provider.grokKey.label": "คีย์ API ของ xAI หรือ kie.ai",
+  "provider.grokAccountKey.description":
+    "Grok จะบันทึกคีย์ไว้บนคอมพิวเตอร์เครื่องนี้สำหรับบัญชีนี้เท่านั้น คีย์ที่ขึ้นต้นด้วย xai- จะใช้ xAI คีย์อื่นจะใช้ kie.ai และ Grok จะโหลดโมเดล Grok จาก kie.ai บัญชีอื่นของคุณจะไม่เปลี่ยนแปลง",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok จะบันทึกคีย์ไว้บนโฮสต์สำหรับบัญชีนี้เท่านั้น คีย์ที่ขึ้นต้นด้วย xai- จะใช้ xAI คีย์อื่นจะใช้ kie.ai และ Grok จะโหลดโมเดล Grok จาก kie.ai บัญชีอื่นของคุณจะไม่เปลี่ยนแปลง",
   "provider.cursorKey.title": "คีย์ API ของ Cursor",
   "provider.cursorKey.description":
     "บัญชี Cursor ทุกบัญชีหลังจากบัญชีแรกจะใช้คีย์ API สร้างคีย์ในแดชบอร์ด Cursor ที่หัวข้อ Integrations แล้ววางที่นี่ คีย์จะบันทึกไว้บนคอมพิวเตอร์เครื่องนี้",

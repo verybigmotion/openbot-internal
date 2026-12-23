@@ -223,6 +223,12 @@ export const messages = {
     "Gemini salva la chiave su questo computer solo per questo account. Google addebita ogni richiesta alla chiave, non a un piano Google AI. Gli altri account non cambiano.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini salva la chiave sull'host solo per questo account. Google addebita ogni richiesta alla chiave, non a un piano Google AI. Gli altri account non cambiano.",
+  "provider.grokKey.title": "Chiave API xAI o kie.ai",
+  "provider.grokKey.label": "Chiave API xAI o kie.ai",
+  "provider.grokAccountKey.description":
+    "Grok salva la chiave su questo computer solo per questo account. Una chiave che inizia con xai- usa xAI. Un'altra chiave usa kie.ai, e Grok carica i modelli Grok di kie.ai. Gli altri account non cambiano.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok salva la chiave sull'host solo per questo account. Una chiave che inizia con xai- usa xAI. Un'altra chiave usa kie.ai, e Grok carica i modelli Grok di kie.ai. Gli altri account non cambiano.",
   "provider.cursorKey.title": "Chiave API di Cursor",
   "provider.cursorKey.description":
     "Ogni account Cursor dopo il primo usa una chiave API. Crea una chiave nella dashboard di Cursor, in Integrations, e incollala qui. La chiave viene salvata su questo computer.",

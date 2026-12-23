@@ -216,6 +216,12 @@ export const messages = {
     "Gemini はこのアカウント専用としてキーをこのコンピュータに保存します。Google は各リクエストを Google AI プランではなくキーに請求します。ほかのアカウントは変わりません。",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini はこのアカウント専用としてキーをホストに保存します。Google は各リクエストを Google AI プランではなくキーに請求します。ほかのアカウントは変わりません。",
+  "provider.grokKey.title": "xAI または kie.ai の API キー",
+  "provider.grokKey.label": "xAI または kie.ai の API キー",
+  "provider.grokAccountKey.description":
+    "Grok はこのアカウント専用としてキーをこのコンピュータに保存します。xai- で始まるキーは xAI を使います。それ以外のキーは kie.ai を使い、Grok は kie.ai の Grok モデルを読み込みます。ほかのアカウントは変わりません。",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok はこのアカウント専用としてキーをホストに保存します。xai- で始まるキーは xAI を使います。それ以外のキーは kie.ai を使い、Grok は kie.ai の Grok モデルを読み込みます。ほかのアカウントは変わりません。",
   "provider.cursorKey.title": "Cursor API キー",
   "provider.cursorKey.description":
     "2 つ目以降の Cursor アカウントは API キーを使います。Cursor ダッシュボードの Integrations でキーを作成し、ここに貼り付けてください。キーはこのコンピューターに保存されます。",
