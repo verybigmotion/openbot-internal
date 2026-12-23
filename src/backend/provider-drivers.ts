@@ -589,6 +589,11 @@ function withAccountEnvironment(context: ProviderClientContext): ProviderClientC
   return (inherited, gitConfig) => ({ ...agentEnvironment?.(inherited, gitConfig), ...accountEnvironment });
 }
 
+function grokAgentEnvironment(context: ProviderClientContext): () => Readonly<Record<string, string>> {
+  const environment = withAccountEnvironment(context);
+  return () => ({ ...environment?.(), ...context.providerEnvironment?.("grok") });
+}
+
 function claudeAgentEnvironment(
   context: ProviderClientContext,
 ): (inherited?: NodeJS.ProcessEnv) => Readonly<Record<string, string>> {
@@ -986,7 +991,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         context.mcpToolRuntimes,
         context.mcpEndpoint,
         confinement,
-        withAccountEnvironment(context),
+        grokAgentEnvironment(context),
         context.history?.("grok"),
         context.fitImage,
         () => discoveryFolder("grok"),

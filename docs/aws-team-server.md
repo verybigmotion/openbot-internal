@@ -78,6 +78,16 @@ sudo docker exec -it openbot openbot status
   `https://api.kie.ai/grok/v1`, the kie.ai key, and the model `grok-4-7`. kie.ai has only the OpenAI
   Responses API for Grok, so this fork sends this base URL to the Responses API
   (`usesResponsesApi` in `src/backend/opencode-config.ts`). Keep this change when you merge upstream.
+- Built-in Grok through kie.ai: Settings > Providers > Grok > Environment on the server:
+  `GROK_MODELS_BASE_URL` = `https://api.kie.ai/xai/v1` and `XAI_API_KEY` = the kie.ai key (sensitive).
+  Grok Build loads the model list from `https://api.kie.ai/xai/v1/models` at each start and keeps it in
+  `models_cache.json`. kie.ai refuses Chat Completions for Grok (HTTP 406), and Grok Build uses Chat
+  Completions for a model without an `api_backend`. This fork reads the cached list and gives Grok a
+  `GROK_CONFIG` entry with `api_backend = "responses"` and `env_key = "XAI_API_KEY"` for each model
+  (`kieModelEnvironment` in `src/backend/grok-client.ts`). A new kie.ai model works from the second
+  Grok start after kie.ai lists it. The provider environment for Grok is a change of this fork (the
+  `grok` value in `PROVIDER_ENVIRONMENT_PROVIDERS` and in the `provider-environment-v1` wire list).
+  Keep both changes when you merge upstream.
 - Agents can read these variables. Each member who can run an agent can read the kie.ai key.
 
 ## Members

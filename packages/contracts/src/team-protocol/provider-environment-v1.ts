@@ -23,7 +23,7 @@ export const PROVIDER_ENVIRONMENT_ROUTES = {
   update: "/v1/admin/host/provider-environment/update",
 } as const;
 
-const WIRE_PROVIDERS = ["claude", "codex", "antigravity"];
+const WIRE_PROVIDERS = ["claude", "codex", "antigravity", "grok"];
 const WIRE_LIMITS = { variables: 32, name: 128, value: 8_192 } as const;
 
 const provider: AdminDecoder = oneOf(...WIRE_PROVIDERS);

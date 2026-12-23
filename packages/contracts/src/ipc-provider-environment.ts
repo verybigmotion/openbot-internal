@@ -5,6 +5,7 @@ export const PROVIDER_ENVIRONMENT_PROVIDERS = [
   "claude",
   "codex",
   "antigravity",
+  "grok",
 ] as const satisfies readonly AgentProviderId[];
 export type ProviderEnvironmentProvider = (typeof PROVIDER_ENVIRONMENT_PROVIDERS)[number];
 
@@ -21,6 +22,7 @@ export const PROVIDER_ENVIRONMENT_RESERVED_NAMES: Readonly<Record<ProviderEnviro
   claude: [...COMMON_RESERVED, "CLAUDE_CONFIG_DIR"],
   codex: [...COMMON_RESERVED, "CODEX_HOME"],
   antigravity: [...COMMON_RESERVED, "GEMINI_HOME", "WSL_DISTRO_NAME"],
+  grok: [...COMMON_RESERVED, "GROK_HOME"],
 };
 
 export interface ProviderEnvironmentVariable {

@@ -101,7 +101,12 @@ export class GrokAgentClient extends AcpAgentClient {
       extraEnv: () => {
         const environment = { ...agentEnvironment?.() };
         const merged = { ...process.env, ...environment };
-        return { ...grokFeatureEnvironment(merged), ...grokMcpStartupEnvironment(merged), ...environment };
+        return {
+          ...grokFeatureEnvironment(merged),
+          ...grokMcpStartupEnvironment(merged),
+          ...environment,
+          ...kieModelEnvironment(merged),
+        };
       },
       history,
       signInMessage: sourceText("error.provider.grokSignIn"),
@@ -170,6 +175,55 @@ function grokFeatureEnvironment(env: NodeJS.ProcessEnv, home = homedir()): Recor
       (feature) => !env[feature.env]?.trim() && !layers.some((layer) => hasConfigKey(layer, feature.key)),
     ).map((feature) => [feature.env, "0"]),
   );
+}
+
+const KIE_HOST = "api.kie.ai";
+const KIE_MODEL_ID = /^[\w.:-]{1,128}$/u;
+const KIE_MODEL_LIMIT = 64;
+
+function kieModelsBaseUrl(env: NodeJS.ProcessEnv): string | null {
+  const url = URL.parse(env.GROK_MODELS_BASE_URL?.trim() ?? "");
+  if (url?.protocol !== "https:" || url.hostname !== KIE_HOST || url.username || url.password) return null;
+  return `${url.origin}${url.pathname.replace(/\/+$/u, "")}`;
+}
+
+function cachedKieModelIds(grokHome: string, baseUrl: string): string[] {
+  try {
+    const cache = JSON.parse(readFileSync(join(grokHome, "models_cache.json"), "utf8"));
+    const origin = getString(cache, "origin")?.replace(/\/+$/u, "");
+    const models = getRecord(cache, "models");
+    if (!models || (origin !== `${baseUrl}/models` && origin !== baseUrl)) return [];
+    return Object.keys(models)
+      .filter((id) => KIE_MODEL_ID.test(id))
+      .slice(0, KIE_MODEL_LIMIT);
+  } catch {
+    return [];
+  }
+}
+
+function inlineGrokConfig(env: NodeJS.ProcessEnv): DynamicRecord | null {
+  const inline = env.GROK_CONFIG?.trim();
+  if (!inline) return {};
+  try {
+    const value = JSON.parse(inline);
+    return isRecord(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function kieModelEnvironment(env: NodeJS.ProcessEnv, home = homedir()): Record<string, string> {
+  const baseUrl = kieModelsBaseUrl(env);
+  if (!baseUrl) return {};
+  const config = inlineGrokConfig(env);
+  if (!config) return {};
+  const ids = cachedKieModelIds(grokHomeDirectory(env, home), baseUrl);
+  if (ids.length === 0) return {};
+  const ownModels = getRecord(config, "model") ?? {};
+  const models: DynamicRecord = Object.fromEntries(
+    ids.map((id) => [id, { api_backend: "responses", env_key: "XAI_API_KEY" }]),
+  );
+  return { GROK_CONFIG: JSON.stringify({ ...config, model: { ...models, ...ownModels } }) };
 }
 
 function grokMcpStartupEnvironment(env: NodeJS.ProcessEnv): Record<string, string> {
