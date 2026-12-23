@@ -1,9 +1,11 @@
 import { Effect, Schema } from "effect";
 import { type Dispatcher, EnvHttpProxyAgent, errors, Pool, fetch as proxiedFetch } from "undici";
+import { isXaiKey, KIE_GROK_MODELS_BASE_URL } from "./grok-kie-models";
 
 const KEY_CHECK_TIMEOUT_MS = 15_000;
 const ANTHROPIC_API_URL = "https://api.anthropic.com";
 const GEMINI_API_URL = "https://generativelanguage.googleapis.com";
+const XAI_API_URL = "https://api.x.ai/v1";
 
 class ProviderKeyCheckFailed extends Schema.TaggedError<ProviderKeyCheckFailed>()("ProviderKeyCheckFailed", {
   cause: Schema.Defect(),
@@ -114,6 +116,15 @@ export function checkGeminiApiKey(key: string, variables: ProviderVariables) {
   return checkKey(
     `${baseUrl(variables, "GOOGLE_GEMINI_BASE_URL", GEMINI_API_URL)}/v1beta/models?pageSize=1`,
     { "x-goog-api-key": key },
+    new Set([400, 401, 403]),
+    variables,
+  );
+}
+
+export function checkGrokApiKey(key: string, variables: ProviderVariables) {
+  return checkKey(
+    `${isXaiKey(key) ? XAI_API_URL : KIE_GROK_MODELS_BASE_URL}/models`,
+    { Authorization: `Bearer ${key}` },
     new Set([400, 401, 403]),
     variables,
   );

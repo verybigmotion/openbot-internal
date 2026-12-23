@@ -155,6 +155,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     pickerOrder: 2,
     localCodeSignIn: "device",
     accountCodeSignIn: "device",
+    accountApiKeySignIn: true,
     signInPageEnd: "callback",
     skillFolders: [".agents/skills"],
     homeSkills: "native",

@@ -798,6 +798,13 @@ const API_KEY_ACCOUNT_TEXT: Partial<Record<AgentProviderId, KeyDialogText>> = {
     descriptionHost: "provider.geminiAccountKey.descriptionHost",
     label: "provider.geminiKey.label",
   },
+  grok: {
+    name: "Grok",
+    title: "provider.grokKey.title",
+    description: "provider.grokAccountKey.description",
+    descriptionHost: "provider.grokAccountKey.descriptionHost",
+    label: "provider.grokKey.label",
+  },
 };
 
 function AccountsSection(props: SectionProps) {

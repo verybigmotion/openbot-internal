@@ -90,6 +90,7 @@ import {
 } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
+import { grokKeyEnvironment, prepareGrokKeyHome } from "./grok-kie-models";
 import { hermesSettingsEnvironment } from "./hermes-settings";
 import { carryKimiSignIn, kimiCodeCarriedSessionId } from "./kimi-code-carry-over";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
@@ -172,7 +173,7 @@ import {
   isCodexLoginType,
   type ModelListResponse,
 } from "./protocol";
-import { checkAnthropicApiKey, checkGeminiApiKey } from "./provider-api-key-checks";
+import { checkAnthropicApiKey, checkGeminiApiKey, checkGrokApiKey } from "./provider-api-key-checks";
 import { type ProviderClientOperationError, providerCall, providerFailure } from "./provider-client-effects";
 import { windowsPowerShellPathEnv } from "./windows-powershell-path";
 
@@ -224,6 +225,8 @@ export interface ProviderHomeAccountSupport {
       key: string,
       providerVariables: Readonly<Record<string, string>>,
     ) => Effect.Effect<boolean, { readonly cause: unknown }>;
+    readonly environment?: (key: string) => Readonly<Record<string, string>>;
+    readonly prepareHome?: (key: string, home: string) => Effect.Effect<void>;
   };
   supports?(cli: AgentCliInfo): boolean;
   readonly usageLeavesSession?: boolean;
@@ -590,8 +593,11 @@ function withAccountEnvironment(context: ProviderClientContext): ProviderClientC
 }
 
 function grokAgentEnvironment(context: ProviderClientContext): () => Readonly<Record<string, string>> {
-  const environment = withAccountEnvironment(context);
-  return () => ({ ...environment?.(), ...context.providerEnvironment?.("grok") });
+  return () => ({
+    ...context.agentEnvironment?.(),
+    ...context.providerEnvironment?.("grok"),
+    ...context.accountEnvironment,
+  });
 }
 
 function claudeAgentEnvironment(
@@ -977,6 +983,12 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         timeoutMs: CLI_LOGIN_TIMEOUT_MS,
       },
       codeSignIn: { flow: "device", command: GROK_CODE_SIGN_IN },
+      keyAccount: {
+        variable: "XAI_API_KEY",
+        checkKey: checkGrokApiKey,
+        environment: grokKeyEnvironment,
+        prepareHome: prepareGrokKeyHome,
+      },
     },
     signInFiles: () => [grokSignInFile()],
     signOut: { argv: ["--no-auto-update", "logout"], env: () => ({}), timeoutMs: 30_000 },

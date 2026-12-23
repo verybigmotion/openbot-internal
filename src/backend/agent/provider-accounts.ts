@@ -183,7 +183,9 @@ export class ProviderAccounts {
     return {
       [support.homeVariable]: this.#store.home(account),
       ...(key ? { ANTHROPIC_API_KEY: key } : {}),
-      ...(ownKey && support.keyAccount ? { [support.keyAccount.variable]: ownKey } : {}),
+      ...(ownKey && support.keyAccount
+        ? (support.keyAccount.environment?.(ownKey) ?? { [support.keyAccount.variable]: ownKey })
+        : {}),
     };
   }
 
@@ -991,6 +993,8 @@ export class ProviderAccounts {
             message: sourceText("error.provider.accountKeyRefused", { provider: name }),
           }),
         });
+      const prepareHome = !isKeyAccountSupport(support) ? support?.keyAccount?.prepareHome : undefined;
+      if (key && prepareHome) yield* prepareHome(key, this.#store.home(account));
     }
     yield* Effect.acquireUseRelease(
       this.#host.authenticate(provider, cli, this.environment(account), true),

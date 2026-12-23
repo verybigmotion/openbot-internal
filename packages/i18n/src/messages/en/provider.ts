@@ -219,6 +219,12 @@ export const messages = defineMessages("provider", {
     "Gemini saves the key on this computer for this account only. Google bills each request to the key, not to a Google AI plan. Your other accounts do not change.",
   "provider.geminiAccountKey.descriptionHost":
     "Gemini saves the key on the host for this account only. Google bills each request to the key, not to a Google AI plan. Your other accounts do not change.",
+  "provider.grokKey.title": "xAI or kie.ai API key",
+  "provider.grokKey.label": "xAI or kie.ai API key",
+  "provider.grokAccountKey.description":
+    "Grok saves the key on this computer for this account only. A key that starts with xai- uses xAI. Another key uses kie.ai, and Grok loads the kie.ai Grok models. Your other accounts do not change.",
+  "provider.grokAccountKey.descriptionHost":
+    "Grok saves the key on the host for this account only. A key that starts with xai- uses xAI. Another key uses kie.ai, and Grok loads the kie.ai Grok models. Your other accounts do not change.",
   "provider.cursorKey.title": "Cursor API key",
   "provider.cursorKey.description":
     "Each Cursor account after the first uses an API key. Make a key in the Cursor dashboard, under Integrations, and paste it here. The key is saved on this computer.",
